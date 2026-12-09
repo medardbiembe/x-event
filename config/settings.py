@@ -21,15 +21,14 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
-# En production sur Render, DEBUG doit être False
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-# On autorise explicitement ton URL Render, localhost, etc.
+# On autorise ton URL Render, localhost, etc.
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
     "x-event-d7ed.onrender.com",
-    ".onrender.com",  # Autorise tous les sous-domaines Render
+    ".onrender.com",
 ]
 
 # Très important pour Render (évite l'erreur 400 CSRF)
@@ -108,13 +107,19 @@ TEMPLATES = [
 # ============================================================
 # BASE DE DONNÉES
 # ============================================================
-# En local : SQLite. Sur Render : PostgreSQL (via l'URL).
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600
-    )
-}
+if os.getenv("DATABASE_URL"):
+    # Si la variable existe (sur Render ou dans ton .env), on utilise PostgreSQL (Aiven)
+    DATABASES = {
+        'default': dj_database_url.config(conn_max_age=600)
+    }
+else:
+    # Sinon (si pas de DATABASE_URL), on utilise SQLite en local
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # ============================================================
