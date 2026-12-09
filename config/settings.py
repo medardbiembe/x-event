@@ -23,7 +23,6 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-# On autorise ton URL Render, localhost, etc.
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
@@ -31,7 +30,6 @@ ALLOWED_HOSTS = [
     ".onrender.com",
 ]
 
-# Très important pour Render (évite l'erreur 400 CSRF)
 CSRF_TRUSTED_ORIGINS = [
     "https://x-event-d7ed.onrender.com",
 ]
@@ -68,7 +66,7 @@ AUTH_USER_MODEL = 'core.User'
 # ============================================================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # 👈 Obligatoire pour Render
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # 👈 Pour Render
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -108,12 +106,12 @@ TEMPLATES = [
 # BASE DE DONNÉES
 # ============================================================
 if os.getenv("DATABASE_URL"):
-    # Si la variable existe (sur Render ou dans ton .env), on utilise PostgreSQL (Aiven)
+    # Sur Render / Aiven
     DATABASES = {
         'default': dj_database_url.config(conn_max_age=600)
     }
 else:
-    # Sinon (si pas de DATABASE_URL), on utilise SQLite en local
+    # En local (SQLite)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -153,7 +151,10 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# 👇 Configuration pour que WhiteNoise serve les fichiers compressés
+# 👇 On s'assure que le dossier existe pour Render
+if not os.path.exists(STATIC_ROOT):
+    os.makedirs(STATIC_ROOT)
+
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = 'media/'
