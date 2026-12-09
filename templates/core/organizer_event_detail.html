@@ -1,0 +1,220 @@
+{% extends "base/base.html" %}
+{% block title %}{{ event.title }} — Gestion{% endblock %}
+
+{% block content %}
+<a href="{% url 'core:organizer_dashboard' %}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-brand mb-6 transition">
+    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+    Mes événements
+</a>
+
+<div class="bg-white rounded-[1.5rem] shadow-sm border border-gray-100 p-6 sm:p-8 mb-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-brand">{{ event.title }}</h1>
+            <p class="text-sm text-gray-500 mt-2 flex items-center gap-3">
+                <span class="flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    {{ event.starts_at|date:"d/m/Y H:i" }}
+                </span>
+                <span class="flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    {{ event.city|default:event.venue }}
+                </span>
+            </p>
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider
+            {% if event.status == 'published' %}bg-green-100 text-green-800
+            {% elif event.status == 'pending' %}bg-yellow-100 text-yellow-800
+            {% elif event.status == 'draft' %}bg-gray-100 text-gray-600
+            {% else %}bg-red-100 text-red-800{% endif %}">
+            {{ event.get_status_display }}
+        </span>
+    </div>
+    
+    <div class="mt-6 flex flex-wrap gap-3">
+        {% if event.status == 'draft' %}
+        <a href="{% url 'core:organizer_publish_event' event.pk %}"
+           class="bg-brand text-offwhite px-5 py-2.5 rounded-full text-sm font-medium hover:bg-brand-light transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Soumettre à validation
+        </a>
+        {% endif %}
+
+        {% if event.status == 'published' or event.status == 'pending' %}
+        <a href="{% url 'core:organizer_invite_controller' event.pk %}"
+           class="bg-white border border-gray-300 text-brand px-5 py-2.5 rounded-full text-sm font-medium hover:bg-gray-50 transition flex items-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            Inviter un contrôleur
+        </a>
+        {% endif %}
+
+        <!-- 👇 NOUVEAU BOUTON MODIFIER -->
+        <a href="{% url 'core:organizer_event_edit' event.pk %}"
+           class="bg-white border border-gray-300 text-brand px-5 py-2.5 rounded-full text-sm font-medium hover:bg-gray-50 transition flex items-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            Modifier
+        </a>
+    </div>
+</div>
+
+<!-- Cartes Financières -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Vendus</p>
+        <p class="text-2xl font-extrabold text-brand">{{ billets_vendus }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Chiffre d'aff.</p>
+        <p class="text-2xl font-extrabold text-brand">{{ chiffre_affaires|floatformat:2 }} €</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+        <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Commission</p>
+        <p class="text-2xl font-extrabold text-red-500">- {{ commission|floatformat:2 }} €</p>
+    </div>
+    <div class="bg-[#eef8e6] rounded-2xl p-5 border border-lime/30 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-16 h-16 bg-lime opacity-20 rounded-full blur-xl -mr-5 -mt-5"></div>
+        <p class="text-xs text-brand/70 uppercase tracking-wider font-semibold mb-1">Votre gain net</p>
+        <p class="text-2xl font-extrabold text-brand">{{ net_organisateur|floatformat:2 }} €</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Billets & Ventes (Gauche) -->
+    <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Catégories de billets -->
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-gray-100 p-6">
+            <h2 class="text-lg font-bold text-brand mb-4">Catégories de billets</h2>
+            
+            <div class="space-y-3 mb-6">
+                {% for tt in ticket_types %}
+                <div class="flex justify-between items-center bg-offwhite p-4 rounded-xl border border-gray-100">
+                    <div>
+                        <p class="font-bold text-brand">{{ tt.name }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Vendu : {{ tt.sold }}/{{ tt.quantity }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-extrabold text-brand">{{ tt.price }} €</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ tt.available }} restant(s)</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-gray-500 py-2">Aucune catégorie. Ajoutez-en une ci-dessous.</p>
+                {% endfor %}
+            </div>
+            
+            <!-- Formulaire d'ajout de catégorie -->
+            <form method="post" class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+                {% csrf_token %}
+                <p class="text-sm font-semibold text-brand mb-3">Ajouter une catégorie</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                    <input type="text" name="name" placeholder="Nom (ex: VIP)" required
+                           class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white">
+                    <input type="number" name="price" placeholder="Prix (€)" step="0.01" required
+                           class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white">
+                    <input type="number" name="quantity" placeholder="Quantité" required
+                           class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white">
+                </div>
+                <button type="submit"
+                        class="bg-brand text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-brand-light transition">
+                    + Ajouter
+                </button>
+            </form>
+        </div>
+
+        <!-- Ventes -->
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-gray-100 p-6">
+            <h2 class="text-lg font-bold text-brand mb-4 flex justify-between items-center">
+                Dernières ventes
+                <span class="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-1 rounded-full">{{ orders|length }}</span>
+            </h2>
+            {% if orders %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-gray-500 uppercase bg-offwhite rounded-lg">
+                        <tr>
+                            <th class="px-3 py-2 rounded-l-lg">Client</th>
+                            <th class="px-3 py-2">Qté</th>
+                            <th class="px-3 py-2 text-right rounded-r-lg">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for order in orders|slice:":10" %}
+                        <tr>
+                            <td class="px-3 py-3 font-medium text-brand">{{ order.buyer.username }}</td>
+                            <td class="px-3 py-3">{{ order.quantity }}x {{ order.ticket_type.name }}</td>
+                            <td class="px-3 py-3 text-right">
+                                <span class="text-xs font-semibold px-2 py-1 rounded-md
+                                    {% if order.status == 'paid' %}bg-green-100 text-green-800
+                                    {% else %}bg-gray-100 text-gray-600{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-500">Aucune vente pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Équipe de contrôleurs (Droite) -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-gray-100 p-6">
+            <h2 class="text-lg font-bold text-brand mb-4">Équipe de contrôle</h2>
+            
+            <div class="mb-6">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Contrôleurs actifs</h3>
+                
+                {% if controllers %}
+                    <ul class="space-y-2">
+                        {% for ctrl in controllers %}
+                        <li class="flex items-center justify-between bg-offwhite p-3 rounded-lg border border-gray-100">
+                            <div>
+                                <p class="font-medium text-brand text-sm">{{ ctrl.user.username }}</p>
+                                <p class="text-xs text-gray-500">{{ ctrl.user.email }}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-green-700 px-2 py-1 rounded-md">Actif</span>
+                                
+                                <!-- 👇 NOUVEAU : BOUTON POUR RETIRER L'ACCÈS -->
+                                <form action="{% url 'core:organizer_revoke_controller' event.pk ctrl.pk %}" method="post" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium transition" 
+                                            onclick="return confirm('Voulez-vous vraiment retirer l\\'accès à ce contrôleur ?');">
+                                        Retirer
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-sm text-gray-500">Aucun contrôleur actif.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Invitations en attente</h3>
+                {% if invitations %}
+                    <ul class="space-y-2">
+                        {% for inv in invitations %}
+                            {% if inv.status == 'pending' %}
+                            <li class="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200">
+                                <p class="text-sm text-gray-700">{{ inv.email }}</p>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-yellow-100 text-yellow-700 px-2 py-1 rounded-md">En attente</span>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-sm text-gray-500">Aucune invitation en attente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base/base.html" %}
+{% block title %}Connexion — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+    
+    <!-- Logo en grand -->
+    <div class="flex justify-center mb-6">
+        <svg width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="shadow-md rounded-2xl">
+          <defs>
+            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C8F366" />
+              <stop offset="100%" stop-color="#0A4533" />
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="24" fill="#0A4533"/>
+          <path d="M30 25 L70 75" stroke="url(#grad1)" stroke-width="12" stroke-linecap="round" opacity="0.9"/>
+          <path d="M70 25 L30 75" stroke="#C8F366" stroke-width="12" stroke-linecap="round" opacity="0.6"/>
+          <circle cx="50" cy="50" r="6" fill="#F7F6F5" opacity="0.8"/>
+        </svg>
+    </div>
+
+    <!-- En-tête -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-extrabold text-brand tracking-tight mb-2">Bon retour !</h1>
+        <p class="text-sm text-gray-500">Connectez-vous pour accéder à vos billets et événements.</p>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Nom d'utilisateur</label>
+                <input type="text" name="username" placeholder="Votre identifiant" required autofocus
+                       class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Mot de passe</label>
+                <input type="password" name="password" placeholder="Votre mot de passe" required
+                       class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm">
+            </div>
+
+            <button type="submit" class="btn-lime w-full py-3.5 mt-2">
+                Se connecter
+            </button>
+        </form>
+    </div>
+
+    <!-- Liens secondaires -->
+    <div class="mt-8 text-center space-y-3">
+        <p class="text-sm text-gray-500">
+            Pas encore de compte client ?
+            <a href="{% url 'core:register' %}" class="text-brand font-bold hover:underline">S'inscrire</a>
+        </p>
+        <div class="relative flex py-2 items-center">
+            <div class="flex-grow border-t border-gray-200"></div>
+            <span class="flex-shrink-0 mx-4 text-gray-400 text-xs uppercase tracking-wider font-semibold">Ou</span>
+            <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+        <p class="text-sm text-gray-500">
+            Vous organisez des événements ?
+            <a href="{% url 'core:register_organizer' %}" class="text-brand font-bold hover:underline">Devenir organisateur</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

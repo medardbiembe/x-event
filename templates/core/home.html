@@ -1,0 +1,114 @@
+{% extends "base/base.html" %}
+{% block title %}X_event — Découvrez des événements{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="bg-brand text-offwhite rounded-[2rem] p-8 sm:p-14 mb-12 relative overflow-hidden shadow-2xl">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-lime opacity-[0.07] rounded-full blur-3xl -mr-20 -mt-20"></div>
+    <div class="absolute bottom-0 left-0 w-64 h-64 bg-lime opacity-[0.05] rounded-full blur-2xl -ml-10 -mb-10"></div>
+    
+    <div class="relative z-10 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-6 text-[#F7F6F5]">
+            <span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
+            Nouvelle génération de billetterie
+        </div>
+        
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-[1.1] mb-5 tracking-tight text-[#F7F6F5]">
+            Vivez des expériences <span class="text-lime">inoubliables</span>.
+        </h1>
+        
+        <p class="text-[#c5d1cc] sm:text-lg mb-8 max-w-lg leading-relaxed">
+            Réservez vos places pour les meilleurs concerts, conférences et événements. Une expérience fluide, sécurisée et instantanée.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+            <a href="#evenements" class="btn-lime">Explorer les événements</a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'core:register_organizer' %}" class="btn-outline">Devenir organisateur</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Section Recherche & Événements -->
+<div id="evenements" class="scroll-mt-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-brand tracking-tight">À l'affiche</h2>
+            <p class="text-sm text-gray-500 mt-1">Découvrez ce qui se passe près de chez vous.</p>
+        </div>
+        
+        <form method="get" class="relative w-full sm:w-72">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input type="search" name="q" value="{{ query }}"
+                   placeholder="Ville, artiste..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-300 shadow-sm text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white transition-all">
+        </form>
+    </div>
+
+    {% if events %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for event in events %}
+        <a href="{% url 'core:event_detail' event.pk %}"
+           class="group block bg-white rounded-[1.5rem] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 flex flex-col">
+            
+            <!-- Bannière avec image -->
+            <div class="relative h-40 bg-[#eef8e6] flex items-center justify-center overflow-hidden border-b border-gray-100">
+                {% if event.image %}
+                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                {% else %}
+                    <div class="absolute inset-0 bg-brand/5 flex items-center justify-center">
+                        <svg class="w-12 h-12 text-brand opacity-20 group-hover:scale-110 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                {% endif %}
+                
+                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-lg text-xs font-bold text-brand shadow-sm z-10">
+                    {{ event.starts_at|date:"d M" }}
+                </div>
+            </div>
+            
+            <!-- Contenu -->
+            <div class="p-6 flex-1 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-3 gap-3">
+                        <h3 class="font-bold text-lg text-brand leading-tight line-clamp-2">{{ event.title }}</h3>
+                        {% if event.organizer.verified %}
+                        <svg class="w-5 h-5 text-lime shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="space-y-2 mt-4">
+                        <p class="text-sm text-gray-500 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span class="truncate">{{ event.city|default:event.venue|default:"En ligne" }}</span>
+                        </p>
+                        <p class="text-sm text-gray-500 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ event.starts_at|date:"H:i" }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">{{ event.category }}</span>
+                    <span class="text-brand font-bold text-sm flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                        Réserver 
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-24 bg-white rounded-[2rem] shadow-sm border border-gray-100">
+        <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+        <h3 class="text-lg font-bold text-brand mb-1">Aucun événement trouvé</h3>
+        <p class="text-sm text-gray-500">Essayez une autre recherche ou revenez plus tard.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

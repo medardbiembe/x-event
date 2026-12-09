@@ -1,0 +1,54 @@
+{% extends "base/base.html" %}
+{% block title %}Invitation — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+    
+    <!-- Carte d'invitation -->
+    <div class="bg-brand rounded-[2rem] p-8 text-center relative overflow-hidden shadow-xl mb-6">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-lime opacity-10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+        
+        <div class="relative z-10">
+            <div class="w-16 h-16 bg-white/10 rounded-2xl mx-auto flex items-center justify-center mb-4 border border-white/20 backdrop-blur-sm">
+                <svg class="w-8 h-8 text-lime" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            </div>
+            
+            <h1 class="text-2xl font-extrabold text-[#F7F6F5] mb-2">Vous êtes invité !</h1>
+            <p class="text-[#c5d1cc] text-sm mb-6">
+                Vous avez été invité à contrôler l'accès pour l'événement :<br>
+                <strong class="text-lime text-base font-semibold mt-2 block">{{ inv.event.title }}</strong>
+            </p>
+            
+            <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                <p class="text-xs text-[#c5d1cc]">Email associé :</p>
+                <p class="text-sm font-medium text-[#F7F6F5]">{{ inv.email }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire de création de compte -->
+    <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+        <h2 class="text-lg font-bold text-brand mb-1">Créer votre compte</h2>
+        <p class="text-sm text-gray-500 mb-6">Choisissez vos identifiants pour accéder au scanner.</p>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Nom d'utilisateur</label>
+                <input type="text" name="username" placeholder="ex: controleur_kinoise" required
+                       class="w-full rounded-xl border-gray-300 px-4 py-3 text-sm focus:ring-brand focus:border-brand bg-offwhite">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Mot de passe</label>
+                <input type="password" name="password" placeholder="8 caractères minimum" required minlength="8"
+                       class="w-full rounded-xl border-gray-300 px-4 py-3 text-sm focus:ring-brand focus:border-brand bg-offwhite">
+            </div>
+
+            <button type="submit" class="btn-lime w-full py-3.5 mt-2">
+                Créer mon compte & Accéder
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

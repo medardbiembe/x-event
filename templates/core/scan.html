@@ -1,0 +1,165 @@
+{% extends "base/base.html" %}
+{% block title %}Scanner — Contrôleur{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    
+    <div class="text-center mb-6">
+        <h1 class="text-2xl font-extrabold text-brand tracking-tight">Mode Scan</h1>
+        <p class="text-sm text-gray-500 mt-1">Scannez le QR Code ou entrez le code manuellement.</p>
+    </div>
+
+    <!-- Zone Caméra -->
+    <div class="mb-6">
+        <button id="startCamera" class="w-full bg-brand text-offwhite py-4 rounded-xl font-bold text-lg shadow-md hover:bg-brand-light transition flex justify-center items-center gap-2">
+            <svg class="w-6 h-6 text-lime" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            Ouvrir la caméra
+        </button>
+        
+        <!-- Le lecteur vidéo apparaîtra ici -->
+        <div id="reader" class="hidden mt-4 rounded-2xl overflow-hidden border-4 border-brand shadow-lg"></div>
+        
+        <!-- Message d'erreur si la caméra est bloquée -->
+        <div id="cameraError" class="hidden mt-4 bg-red-50 text-red-800 p-4 rounded-xl text-sm border border-red-200">
+            ⚠️ Impossible d'accéder à la caméra. Vérifiez les permissions de votre navigateur ou utilisez le formulaire manuel ci-dessous.
+        </div>
+    </div>
+
+    <div class="relative flex py-2 items-center mb-6">
+        <div class="flex-grow border-t border-gray-200"></div>
+        <span class="flex-shrink-0 mx-4 text-gray-400 text-xs uppercase tracking-wider font-semibold">Ou manuellement</span>
+        <div class="flex-grow border-t border-gray-200"></div>
+    </div>
+
+    <!-- Formulaire Manuel -->
+    <form method="post" class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 relative overflow-hidden mb-6" id="manualForm">
+        {% csrf_token %}
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-lime"></div>
+        
+        <label class="block text-sm font-bold text-brand mb-2 uppercase tracking-wide">Code du billet</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+            </div>
+            <input type="text" name="code" id="manualCode" value="{{ code }}" 
+                   placeholder="ex: a1b2c3d4..."
+                   class="w-full pl-11 pr-4 py-4 rounded-xl border border-gray-300 text-center text-lg font-mono font-bold tracking-widest focus:ring-2 focus:ring-brand focus:border-brand bg-offwhite">
+        </div>
+        
+        <button type="submit"
+                class="w-full bg-brand text-offwhite py-4 rounded-xl font-bold text-lg shadow-md hover:bg-brand-light mt-4 flex justify-center items-center gap-2 transition-transform active:scale-95">
+            Valider le billet
+        </button>
+    </form>
+
+    <!-- Résultat du scan (Inchangé) -->
+    {% if result %}
+        {% if result.ok %}
+        <div class="bg-[#eef8e6] rounded-[2rem] p-8 text-center border-2 border-lime shadow-xl animate-bounce-in">
+            <div class="w-24 h-24 bg-lime rounded-full flex items-center justify-center mx-auto mb-4 text-brand text-4xl shadow-inner">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-brand mb-2">ACCÈS AUTORISÉ</h2>
+            <div class="bg-white/60 rounded-xl p-4 mt-6 text-left border border-lime/30">
+                <p class="text-sm text-gray-600 mb-1"><strong class="text-brand font-bold">Porteur :</strong> {{ result.holder }}</p>
+                <p class="text-sm text-gray-600"><strong class="text-brand font-bold">Catégorie :</strong> {{ result.category }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-red-50 rounded-[2rem] p-8 text-center border-2 border-red-500 shadow-xl animate-shake">
+            <div class="w-24 h-24 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-4xl shadow-inner">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-red-900 mb-2">ACCÈS REFUSÉ</h2>
+            <div class="bg-white/60 rounded-xl p-4 mt-6 text-left border border-red-200">
+                <p class="text-sm text-red-800"><strong class="font-bold">Raison :</strong> 
+                    {% if result.reason == 'unknown' %}Billet introuvable
+                    {% elif result.reason == 'not_your_event' %}Mauvais événement
+                    {% elif result.reason == 'used' %}Déjà utilisé
+                    {% elif result.reason == 'cancelled' %}Annulé
+                    {% elif result.reason == 'refunded' %}Remboursé
+                    {% else %}{{ result.reason }}{% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<style>
+    /* On force la vidéo à prendre toute la place dans le lecteur */
+    #reader { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 1rem; overflow: hidden; }
+    #reader video { width: 100% !important; height: auto !important; object-fit: cover; }
+    /* On cache le bouton "Scan an Image File" qui ne sert à rien */
+    #reader__dashboard_section_csr button { display: none !important; }
+    
+    @keyframes bounce-in {
+        0% { transform: scale(0.9); opacity: 0; }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-bounce-in { animation: bounce-in 0.4s ease-out forwards; }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.3s ease-in-out; }
+</style>
+
+<script>
+    let html5QrcodeScanner = null;
+
+    document.getElementById('startCamera').addEventListener('click', async function() {
+        const readerDiv = document.getElementById('reader');
+        const startBtn = document.getElementById('startCamera');
+        const manualForm = document.getElementById('manualForm');
+        const errorDiv = document.getElementById('cameraError');
+        
+        try {
+            // 🔥 Demander explicitement la permission AVANT de lancer le scanner
+            await navigator.mediaDevices.getUserMedia({ video: true });
+            
+            // Si la permission est accordée, on affiche la zone
+            readerDiv.classList.remove('hidden');
+            startBtn.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+            manualForm.classList.add('hidden');
+
+            // Initialiser le scanner
+            html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
+                fps: 10, 
+                qrbox: {width: 250, height: 250},
+                aspectRatio: 1.0,
+                showTorchButtonIfSupported: true
+            });
+
+            // Callback quand un code est scanné
+            function onScanSuccess(decodedText, decodedResult) {
+                // Arrêter la caméra
+                html5QrcodeScanner.clear();
+                
+                // Mettre le code scanné dans le champ de texte
+                document.getElementById('manualCode').value = decodedText;
+                
+                // Soumettre automatiquement le formulaire
+                document.getElementById('manualForm').submit();
+            }
+
+            // Démarrer le scanner (sans afficher le bouton "Request Permission" car on l'a déjà fait)
+            html5QrcodeScanner.render(onScanSuccess, (error) => {
+                // On ignore les erreurs de scan en cours (code non reconnu)
+            });
+
+        } catch (err) {
+            // Si l'utilisateur refuse ou que la caméra n'est pas disponible
+            console.error("Erreur d'accès à la caméra:", err);
+            readerDiv.classList.add('hidden');
+            startBtn.classList.remove('hidden');
+            manualForm.classList.remove('hidden');
+            errorDiv.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

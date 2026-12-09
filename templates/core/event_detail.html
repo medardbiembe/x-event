@@ -1,0 +1,94 @@
+{% extends "base/base.html" %}
+{% block title %}{{ event.title }} — X_event{% endblock %}
+
+{% block content %}
+<a href="{% url 'core:home' %}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-brand mb-6 transition">
+    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+    Retour
+</a>
+
+<div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+    <!-- En-tête de l'événement -->
+    <div class="bg-brand p-8 sm:p-14 text-offwhite relative">
+        <div class="absolute top-0 right-0 w-80 h-80 bg-lime opacity-[0.07] rounded-full blur-3xl -mr-20 -mt-20"></div>
+        <div class="relative z-10">
+            <span class="inline-block px-3 py-1 bg-white/10 border border-white/10 rounded-full text-xs font-medium mb-4 uppercase tracking-widest text-[#F7F6F5]">
+                {{ event.category }}
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold leading-[1.1] mb-4 tracking-tight text-[#F7F6F5]">{{ event.title }}</h1>
+            <p class="text-[#c5d1cc] flex items-center gap-2">
+                Organisé par <strong class="text-lime font-semibold">{{ event.organizer.name }}</strong>
+                {% if event.organizer.verified %}
+                <svg class="w-5 h-5 text-lime" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Colonne de gauche : Détails -->
+        <div class="md:col-span-2 space-y-10">
+            <div>
+                <h2 class="text-lg font-bold text-brand mb-4">À propos de cet événement</h2>
+                <p class="text-gray-600 whitespace-pre-line leading-relaxed">{{ event.description }}</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-offwhite p-5 rounded-2xl border border-gray-100 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-brand mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1 uppercase tracking-wider font-semibold">Date & Heure</p>
+                        <p class="font-bold text-brand">{{ event.starts_at|date:"l d F Y" }}</p>
+                        <p class="text-sm text-gray-500">à {{ event.starts_at|date:"H:i" }}</p>
+                    </div>
+                </div>
+                <div class="bg-offwhite p-5 rounded-2xl border border-gray-100 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-brand mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1 uppercase tracking-wider font-semibold">Lieu</p>
+                        <p class="font-bold text-brand">{{ event.venue|default:"Événement en ligne" }}</p>
+                        <p class="text-sm text-gray-500">{{ event.city }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne de droite : Billetterie -->
+        <div class="md:col-span-1">
+            <div class="bg-offwhite rounded-[1.5rem] p-6 border border-gray-100 sticky top-24">
+                <h2 class="text-lg font-bold text-brand mb-5">Billetterie</h2>
+                
+                {% for tt in event.ticket_types.all %}
+                <div class="bg-white rounded-xl p-5 mb-3 border border-gray-200 shadow-sm">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-brand">{{ tt.name }}</span>
+                        <span class="font-extrabold text-lg text-brand">{{ tt.price }} €</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-4">{{ tt.available }} place(s) restante(s)</p>
+                    
+                    {% if tt.available > 0 %}
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'core:checkout' tt.pk %}"
+                           class="w-full block text-center btn-lime py-2.5 text-sm">
+                            Acheter
+                        </a>
+                        {% else %}
+                        <a href="{% url 'core:login' %}?next={% url 'core:checkout' tt.pk %}"
+                           class="w-full block text-center bg-brand text-[#F7F6F5] py-2.5 rounded-full text-sm font-medium hover:bg-brand-light transition">
+                            Connexion requise
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <div class="w-full text-center bg-gray-100 text-gray-400 py-2.5 rounded-full text-sm font-medium">
+                        Épuisé
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-sm text-gray-500">Aucun billet disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

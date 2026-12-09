@@ -1,0 +1,712 @@
+import secrets
+from datetime import timedelta
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login, logout, get_user_model
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db.models import Q
+from django.utils import timezone
+from django import forms as django_forms
+from django.urls import reverse
+from django.core.mail import send_mail
+from django.conf import settings
+
+from .models import (
+    Event, TicketType, Order, Ticket, ControllerAccess, 
+    ControllerInvitation, Organizer
+)
+from .forms import OrganizerRegisterForm, ControllerInviteForm
+from . import services
+from .services import BusinessError
+
+User = get_user_model()
+
+
+# ============================================================
+# FORMULAIRES CLIENT & ORGANISATEUR
+# ============================================================
+class CheckoutForm(django_forms.Form):
+    quantity = django_forms.IntegerField(
+        min_value=1, max_value=10, initial=1,
+        widget=django_forms.NumberInput(attrs={
+            "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm"
+        }),
+    )
+
+
+class RegisterForm(django_forms.Form):
+    username = django_forms.CharField(
+        max_length=150,
+        widget=django_forms.TextInput(attrs={
+            "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+            "placeholder": "Nom d'utilisateur",
+        }),
+    )
+    email = django_forms.EmailField(
+        widget=django_forms.EmailInput(attrs={
+            "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+            "placeholder": "email@example.com",
+        }),
+    )
+    password = django_forms.CharField(
+        min_length=8,
+        widget=django_forms.PasswordInput(attrs={
+            "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+            "placeholder": "Mot de passe (8+ caracteres)",
+        }),
+    )
+
+
+class EventCreateForm(django_forms.ModelForm):
+    class Meta:
+        model = Event
+        fields = ["title", "description", "category", "venue", "city",
+                  "online_url", "starts_at", "ends_at", "capacity", "image"]
+        widgets = {
+            "title": django_forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "placeholder": "Ex: Grand Concert de Kinshasa"
+            }),
+            "description": django_forms.Textarea(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "rows": 4,
+                "placeholder": "Décrivez votre événement..."
+            }),
+            "category": django_forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "placeholder": "Ex: Musique, Conférence, Sport"
+            }),
+            "venue": django_forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "placeholder": "Ex: Stade des Martyrs"
+            }),
+            "city": django_forms.TextInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "placeholder": "Ex: Kinshasa"
+            }),
+            "online_url": django_forms.URLInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "placeholder": "https://..."
+            }),
+            "starts_at": django_forms.DateTimeInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "type": "datetime-local"
+            }),
+            "ends_at": django_forms.DateTimeInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "type": "datetime-local"
+            }),
+            "capacity": django_forms.NumberInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm",
+                "placeholder": "Ex: 500"
+            }),
+            "image": django_forms.FileInput(attrs={
+                "class": "w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-brand focus:border-brand bg-white shadow-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand/10 file:text-brand hover:file:bg-brand/20",
+                "accept": "image/*"
+            }),
+        }
+
+
+# ============================================================
+# PAGES PUBLIQUES (HOME, DETAIL, ACHAT)
+# ============================================================
+def home(request):
+    query = request.GET.get("q", "").strip()
+    events = Event.objects.filter(
+        status=Event.Status.PUBLISHED,
+        starts_at__gte=timezone.now(),
+    ).select_related("organizer").order_by("starts_at")
+
+    if query:
+        events = events.filter(
+            Q(title__icontains=query) |
+            Q(city__icontains=query) |
+            Q(venue__icontains=query) |
+            Q(category__icontains=query)
+        )
+
+    return render(request, "core/home.html", {
+        "events": events,
+        "query": query,
+    })
+
+
+def event_detail(request, pk):
+    event = get_object_or_404(
+        Event.objects.select_related("organizer").prefetch_related("ticket_types"),
+        pk=pk,
+        status=Event.Status.PUBLISHED,
+    )
+    return render(request, "core/event_detail.html", {"event": event})
+
+
+@login_required
+def checkout(request, ticket_type_id):
+    tt = get_object_or_404(
+        TicketType.objects.select_related("event"),
+        pk=ticket_type_id,
+        event__status=Event.Status.PUBLISHED,
+    )
+
+    if request.method == "POST":
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            quantity = form.cleaned_data["quantity"]
+            provider = request.POST.get("provider", "mpesa")
+            phone = request.POST.get("phone", "")
+            
+            idempotency_key = f"web-{request.user.pk}-{timezone.now().timestamp()}"
+            
+            try:
+                # 1. On crée la commande (réserve le stock)
+                order = services.create_order(
+                    buyer=request.user,
+                    ticket_type_id=tt.id,
+                    quantity=quantity,
+                    idempotency_key=idempotency_key,
+                )
+                
+                # 2. On simule le paiement Mobile Money
+                # (En prod, on redirigerait vers FlexPay ici)
+                services.confirm_payment(
+                    order_id=order.id,
+                    provider=provider,
+                    provider_ref=f"sim-{provider}-{order.id}",
+                    amount=order.total,
+                    provider_status="success",
+                    raw={"phone": phone, "simulated": True}
+                )
+                
+                messages.success(request, "Paiement confirmé ! Vos billets arrivent par email.")
+                return redirect("core:order_confirmation", pk=order.pk)
+                
+            except BusinessError as e:
+                messages.error(request, str(e))
+    else:
+        form = CheckoutForm()
+
+    return render(request, "core/checkout.html", {"ticket_type": tt, "form": form})
+
+@login_required
+def order_confirmation(request, pk):
+    # On récupère la commande qui appartient à l'utilisateur connecté
+    current_order = get_object_or_404(
+        Order.objects.select_related("ticket_type__event", "buyer"),
+        pk=pk, 
+        buyer=request.user
+    )
+    tickets = current_order.tickets.all()
+    
+    return render(request, "core/order_confirmation.html", {
+        "current_order": current_order, 
+        "tickets": tickets,
+    })
+
+@login_required
+def my_tickets(request):
+    now = timezone.now()
+    
+    # 👇 FILTRE : Uniquement les billets dont l'événement n'est pas terminé
+    tickets = Ticket.objects.filter(
+        order__buyer=request.user
+    ).filter(
+        Q(ticket_type__event__ends_at__gte=now) | 
+        Q(ticket_type__event__ends_at__isnull=True, ticket_type__event__starts_at__gte=now)
+    ).select_related("ticket_type__event").order_by("ticket_type__event__starts_at")
+
+    return render(request, "core/my_tickets.html", {"tickets": tickets})
+
+
+# ============================================================
+# AUTHENTIFICATION
+# ============================================================
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("core:dashboard_router")
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+        user = authenticate(request, username=username, password=password)
+        if user:
+            login(request, user)
+            next_url = request.GET.get("next")
+            if next_url:
+                return redirect(next_url)
+            return redirect("core:dashboard_router")
+        messages.error(request, "Identifiants invalides.")
+    return render(request, "core/login.html")
+
+
+def logout_view(request):
+    logout(request)
+    messages.info(request, "Vous etes deconnecte.")
+    return redirect("core:home")
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect("core:home")
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            if User.objects.filter(username=form.cleaned_data["username"]).exists():
+                messages.error(request, "Ce nom d'utilisateur existe deja.")
+            else:
+                User.objects.create_user(
+                    username=form.cleaned_data["username"],
+                    email=form.cleaned_data["email"],
+                    password=form.cleaned_data["password"],
+                    role=User.Role.CLIENT,
+                )
+                messages.success(request, "Compte cree ! Connectez-vous.")
+                return redirect("core:login")
+    else:
+        form = RegisterForm()
+    return render(request, "core/register.html", {"form": form})
+
+
+def dashboard_router(request):
+    if not request.user.is_authenticated:
+        return redirect("core:login")
+
+    role = request.user.role
+    if role == "organizer":
+        return redirect("core:organizer_dashboard")
+    elif role == "controller":
+        return redirect("core:controller_dashboard")
+    elif role == "admin":
+        return redirect("/admin/")
+    else:
+        return redirect("core:home")
+
+
+# ============================================================
+# ESPACE ORGANISATEUR
+# ============================================================
+@login_required
+def organizer_dashboard(request):
+    if request.user.role != "organizer":
+        messages.error(request, "Acces reserve aux organisateurs.")
+        return redirect("core:home")
+
+    try:
+        organizer = request.user.organizer
+    except Exception:
+        messages.error(request, "Profil organisateur introuvable.")
+        return redirect("core:home")
+
+    now = timezone.now()
+    
+    events_a_venir = Event.objects.filter(
+        organizer=organizer, 
+        starts_at__gte=now
+    ).order_by("starts_at")
+    
+    events_passes = Event.objects.filter(
+        organizer=organizer, 
+        starts_at__lt=now
+    ).order_by("-starts_at")
+
+    tous_les_events = Event.objects.filter(organizer=organizer)
+    total_sold = sum(tt.sold for e in tous_les_events for tt in e.ticket_types.all())
+    total_revenue = sum(
+        tt.sold * tt.price for e in tous_les_events for tt in e.ticket_types.all()
+    )
+
+    context = {
+        "organizer": organizer,
+        "events_a_venir": events_a_venir,
+        "events_passes": events_passes,
+        "total_sold": total_sold,
+        "total_revenue": total_revenue,
+        "events_count": tous_les_events.count(),
+    }
+    return render(request, "core/organizer_dashboard.html", context)
+
+
+@login_required
+def organizer_event_create(request):
+    if request.user.role != "organizer":
+        messages.error(request, "Acces reserve aux organisateurs.")
+        return redirect("core:home")
+
+    try:
+        organizer = request.user.organizer
+    except Exception:
+        messages.error(request, "Profil organisateur introuvable.")
+        return redirect("core:home")
+
+    if request.method == "POST":
+        form = EventCreateForm(request.POST, request.FILES)
+        if form.is_valid():
+            event = form.save(commit=False)
+            event.organizer = organizer
+            event.status = Event.Status.PENDING
+            event.save()
+            messages.success(request, "Evenement cree. En attente de validation.")
+            return redirect("core:organizer_dashboard")
+    else:
+        form = EventCreateForm()
+
+    return render(request, "core/organizer_event_create.html", {"form": form})
+
+
+@login_required
+def organizer_event_edit(request, pk):
+    if request.user.role != "organizer":
+        return redirect("core:home")
+
+    try:
+        event = Event.objects.get(pk=pk, organizer=request.user.organizer)
+    except Event.DoesNotExist:
+        messages.error(request, "Evenement introuvable.")
+        return redirect("core:organizer_dashboard")
+
+    if request.method == "POST":
+        form = EventCreateForm(request.POST, request.FILES, instance=event)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Événement mis à jour avec succès.")
+            return redirect("core:organizer_event_detail", pk=event.pk)
+    else:
+        form = EventCreateForm(instance=event)
+
+    return render(request, "core/organizer_event_edit.html", {"form": form, "event": event})
+
+
+@login_required
+def organizer_event_detail(request, pk):
+    if request.user.role != "organizer":
+        return redirect("core:home")
+
+    try:
+        event = Event.objects.get(pk=pk, organizer=request.user.organizer)
+    except Event.DoesNotExist:
+        messages.error(request, "Evenement introuvable.")
+        return redirect("core:organizer_dashboard")
+
+    if request.method == "POST":
+        name = request.POST.get("name")
+        price = request.POST.get("price")
+        quantity = request.POST.get("quantity")
+        if name and price and quantity:
+            TicketType.objects.create(
+                event=event, name=name,
+                price=float(price), quantity=int(quantity),
+            )
+            messages.success(request, f"Billet '{name}' ajoute.")
+            return redirect("core:organizer_event_detail", pk=event.pk)
+
+    ticket_types = event.ticket_types.all()
+    orders = Order.objects.filter(
+        ticket_type__event=event
+    ).select_related("buyer", "ticket_type")
+
+    billets_vendus = sum(tt.sold for tt in ticket_types)
+    chiffre_affaires = sum(tt.sold * tt.price for tt in ticket_types)
+    commission_rate = request.user.organizer.commission_rate
+    commission = chiffre_affaires * commission_rate
+    net_organisateur = chiffre_affaires - commission
+
+    controllers = ControllerAccess.objects.filter(event=event, active=True).select_related("user")
+    invitations = event.invitations.all().order_by("-created_at")
+
+    context = {
+        "event": event,
+        "ticket_types": ticket_types,
+        "orders": orders,
+        "controllers": controllers,
+        "invitations": invitations,
+        "billets_vendus": billets_vendus,
+        "chiffre_affaires": chiffre_affaires,
+        "commission": commission,
+        "net_organisateur": net_organisateur,
+    }
+    return render(request, "core/organizer_event_detail.html", context)
+
+
+@login_required
+def organizer_publish_event(request, pk):
+    if request.user.role != "organizer":
+        return redirect("core:home")
+
+    try:
+        event = Event.objects.get(pk=pk, organizer=request.user.organizer)
+    except Event.DoesNotExist:
+        messages.error(request, "Evenement introuvable.")
+        return redirect("core:organizer_dashboard")
+
+    if event.status == Event.Status.DRAFT:
+        event.status = Event.Status.PENDING
+        event.save()
+        messages.success(request, "Evenement soumis a validation.")
+    else:
+        messages.error(request, "Cet evenement ne peut pas etre soumis.")
+
+    return redirect("core:organizer_event_detail", pk=event.pk)
+
+
+# ============================================================
+# INSCRIPTION ORGANISATEUR (LIBRE)
+# ============================================================
+def register_organizer(request):
+    if request.user.is_authenticated:
+        return redirect("core:dashboard_router")
+
+    if request.method == "POST":
+        form = OrganizerRegisterForm(request.POST)
+        if form.is_valid():
+            user = User.objects.create_user(
+                username=form.cleaned_data["username"],
+                email=form.cleaned_data["email"],
+                password=form.cleaned_data["password"],
+                role=User.Role.ORGANIZER,
+                phone=form.cleaned_data["phone"],
+            )
+            Organizer.objects.create(
+                owner=user,
+                name=form.cleaned_data["organization_name"],
+                verified=False,
+            )
+            messages.success(
+                request,
+                "Compte organisateur cree ! En attente de validation par l'admin."
+            )
+            return redirect("core:login")
+    else:
+        form = OrganizerRegisterForm()
+
+    return render(request, "core/register_organizer.html", {"form": form})
+
+
+# ============================================================
+# INVITATION CONTRÔLEUR
+# ============================================================
+@login_required
+def organizer_invite_controller(request, event_pk):
+    if request.user.role != "organizer":
+        return redirect("core:home")
+
+    try:
+        event = Event.objects.get(pk=event_pk, organizer=request.user.organizer)
+    except Event.DoesNotExist:
+        messages.error(request, "Evenement introuvable.")
+        return redirect("core:organizer_dashboard")
+
+    if request.method == "POST":
+        form = ControllerInviteForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+            token = secrets.token_hex(32)
+            inv = ControllerInvitation.objects.create(
+                email=email,
+                event=event,
+                created_by=request.user.organizer,
+                token=token,
+                expires_at=timezone.now() + timedelta(days=7),
+            )
+            base_url = request.build_absolute_uri("/")[:-1]
+            accept_url = f"{base_url}{reverse('core:accept_invitation', args=[token])}"
+
+            try:
+                send_mail(
+                    subject=f"Invitation controleur - {event.title}",
+                    message=(
+                        f"Bonjour,\n\n"
+                        f"{request.user.username} vous invite a controler les billets "
+                        f"de l'evenement \"{event.title}\".\n\n"
+                        f"Acceptez l'invitation ici : {accept_url}\n\n"
+                        f"Ce lien expire dans 7 jours.\n\n"
+                        f"L'equipe X_event"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[email],
+                    fail_silently=False,
+                )
+                messages.success(request, f"Invitation envoyee a {email}.")
+            except Exception:
+                messages.warning(
+                    request,
+                    f"Lien d'invitation (a transmettre manuellement) : {accept_url}"
+                )
+
+            return redirect("core:organizer_event_detail", pk=event.pk)
+    else:
+        form = ControllerInviteForm()
+
+    invitations = event.invitations.all().order_by("-created_at")
+
+    return render(request, "core/organizer_invite_controller.html", {
+        "event": event,
+        "form": form,
+        "invitations": invitations,
+    })
+
+
+def accept_invitation(request, token):
+    try:
+        inv = ControllerInvitation.objects.select_related("event", "created_by").get(
+            token=token
+        )
+    except ControllerInvitation.DoesNotExist:
+        messages.error(request, "Invitation introuvable.")
+        return redirect("core:home")
+
+    if not inv.is_valid():
+        messages.error(request, "Invitation expiree ou deja utilisee.")
+        return redirect("core:home")
+
+    existing_user = User.objects.filter(email=inv.email).first()
+
+    if existing_user:
+        if existing_user.role != User.Role.CONTROLLER:
+            existing_user.role = User.Role.CONTROLLER
+            existing_user.save()
+
+        ControllerAccess.objects.get_or_create(
+            user=existing_user,
+            event=inv.event,
+            defaults={"created_by": inv.created_by, "active": True},
+        )
+
+        inv.status = ControllerInvitation.Status.ACCEPTED
+        inv.accepted_at = timezone.now()
+        inv.save()
+
+        messages.success(
+            request,
+            f"Vous etes maintenant controleur pour \"{inv.event.title}\"."
+        )
+        return redirect("core:login")
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        if not username or len(password) < 8:
+            messages.error(request, "Nom d'utilisateur et mot de passe (8+) requis.")
+            return render(request, "core/accept_invitation.html", {"inv": inv})
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Ce nom d'utilisateur existe deja.")
+            return render(request, "core/accept_invitation.html", {"inv": inv})
+
+        user = User.objects.create_user(
+            username=username,
+            email=inv.email,
+            password=password,
+            role=User.Role.CONTROLLER,
+        )
+        ControllerAccess.objects.create(
+            user=user,
+            event=inv.event,
+            created_by=inv.created_by,
+            active=True,
+        )
+
+        inv.status = ControllerInvitation.Status.ACCEPTED
+        inv.accepted_at = timezone.now()
+        inv.save()
+
+        messages.success(
+            request,
+            f"Compte cree ! Vous etes controleur pour \"{inv.event.title}\"."
+        )
+        return redirect("core:login")
+
+    return render(request, "core/accept_invitation.html", {"inv": inv})
+
+
+# ============================================================
+# ESPACE CONTRÔLEUR & SCAN
+# ============================================================
+@login_required
+def controller_dashboard(request):
+    if request.user.role != "controller":
+        messages.error(request, "Acces reserve aux controleurs.")
+        return redirect("core:home")
+
+    now = timezone.now()
+    
+    accesses = ControllerAccess.objects.filter(
+        user=request.user, 
+        active=True,
+        event__starts_at__gte=now
+    ).select_related("event").order_by("event__starts_at")
+
+    context = {
+        "accesses": accesses,
+        "scanned_today": Ticket.objects.filter(
+            used_by=request.user,
+            used_at__date=timezone.now().date(),
+        ).count(),
+    }
+    return render(request, "core/controller_dashboard.html", context)
+
+
+@login_required
+def scan_view(request):
+    if request.user.role != "controller":
+        return redirect("core:home")
+
+    now = timezone.now()
+    has_active_event = ControllerAccess.objects.filter(
+        user=request.user, 
+        active=True,
+        event__starts_at__gte=now
+    ).exists()
+
+    if not has_active_event:
+        messages.error(request, "Vous n'avez aucun événement actif à scanner pour le moment.")
+        return redirect("core:controller_dashboard")
+
+    result = None
+    code = ""
+    if request.method == "POST":
+        code = request.POST.get("code", "").strip()
+        if code:
+            result = services.scan_ticket(code, controller=request.user)
+            
+            if result.get("ok"):
+                ticket = Ticket.objects.get(code=code)
+                if ticket.ticket_type.event.ends_at and ticket.ticket_type.event.ends_at < timezone.now():
+                    result = {"ok": False, "reason": "Événement déjà terminé."}
+                    
+    return render(request, "core/scan.html", {"result": result, "code": code})
+@login_required
+def organizer_revoke_controller(request, event_pk, access_pk):
+    """Permet à l'organisateur de retirer l'accès à un contrôleur."""
+    if request.user.role != "organizer":
+        return redirect("core:home")
+
+    try:
+        # On vérifie que l'événement appartient bien à cet organisateur
+        event = Event.objects.get(pk=event_pk, organizer=request.user.organizer)
+        # On récupère l'accès du contrôleur
+        access = ControllerAccess.objects.get(pk=access_pk, event=event)
+    except (Event.DoesNotExist, ControllerAccess.DoesNotExist):
+        messages.error(request, "Action impossible ou accès introuvable.")
+        return redirect("core:organizer_dashboard")
+
+    # On désactive l'accès au lieu de le supprimer, pour garder une trace dans l'historique
+    access.active = False
+    access.save()
+    
+    messages.success(
+        request, 
+        f"L'accès de {access.user.username} a été retiré pour cet événement."
+    )
+    return redirect("core:organizer_event_detail", pk=event.pk)
+
+# ============================================================
+# PAGES LÉGALES
+# ============================================================
+def cgu_view(request):
+    return render(request, "core/legal/cgu.html")
+
+def mentions_legales_view(request):
+    return render(request, "core/legal/mentions.html")
+
+def confidentialite_view(request):
+    return render(request, "core/legal/confidentialite.html")

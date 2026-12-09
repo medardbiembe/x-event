@@ -1,0 +1,90 @@
+{% extends "base/base.html" %}
+{% block title %}Modifier {{ event.title }} — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <a href="{% url 'core:organizer_event_detail' event.pk %}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-brand mb-6 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Retour à l'événement
+    </a>
+
+    <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-brand p-8 text-offwhite relative">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-lime opacity-[0.07] rounded-full blur-3xl -mr-10 -mt-10"></div>
+            <h1 class="text-2xl font-bold relative z-10">Modifier l'événement</h1>
+            <p class="text-[#c5d1cc] text-sm mt-1 relative z-10">Mettez à jour les informations de votre événement.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="p-8 space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Titre de l'événement *</label>
+                {{ form.title }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Affiche (laisser vide pour garder l'actuelle)</label>
+                {% if event.image %}
+                <div class="mb-3">
+                    <img src="{{ event.image.url }}" alt="Affiche actuelle" class="h-32 rounded-lg object-cover border border-gray-200">
+                </div>
+                {% endif %}
+                {{ form.image }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Catégorie *</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Capacité max (optionnel)</label>
+                    {{ form.capacity }}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Lieu</label>
+                    {{ form.venue }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Ville</label>
+                    {{ form.city }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Lien en ligne (si virtuel)</label>
+                {{ form.online_url }}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Date & Heure de début *</label>
+                    {{ form.starts_at }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Date & Heure de fin</label>
+                    {{ form.ends_at }}
+                </div>
+            </div>
+            
+            <div class="pt-6 border-t border-gray-100 flex justify-end gap-3">
+                <a href="{% url 'core:organizer_event_detail' event.pk %}" class="px-6 py-3 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 transition">
+                    Annuler
+                </a>
+                <button type="submit" class="btn-lime px-10 py-3.5">
+                    Enregistrer les modifications
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

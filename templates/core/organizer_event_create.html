@@ -1,0 +1,96 @@
+{% extends "base/base.html" %}
+{% block title %}Créer un événement — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <a href="{% url 'core:organizer_dashboard' %}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-brand mb-6 transition">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Retour au dashboard
+    </a>
+
+    <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+        <!-- En-tête -->
+        <div class="bg-brand p-8 text-offwhite relative">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-lime opacity-[0.07] rounded-full blur-3xl -mr-10 -mt-10"></div>
+            <h1 class="text-2xl font-bold relative z-10">Créer un événement</h1>
+            <p class="text-[#c5d1cc] text-sm mt-1 relative z-10">Remplissez les détails pour soumettre votre événement à validation.</p>
+        </div>
+
+        <!-- Formulaire -->
+        <form method="post" enctype="multipart/form-data" class="p-8 space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Titre de l'événement *</label>
+                {{ form.title }}
+                {% if form.title.errors %}<p class="text-red-500 text-xs mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+            </div>
+
+            <!-- 👇 NOUVEAU : Affiche de l'événement -->
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Affiche de l'événement</label>
+                {{ form.image }}
+                <p class="text-xs text-gray-500 mt-1">Format paysage recommandé (ex: 1200x600). JPG ou PNG.</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Description</label>
+                {{ form.description }}
+            </div>
+
+            <!-- Grille pour Catégorie & Capacité -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Catégorie *</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Capacité max (optionnel)</label>
+                    {{ form.capacity }}
+                </div>
+            </div>
+
+            <!-- Grille pour Lieu & Ville -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Lieu (Salle, Stade...)</label>
+                    {{ form.venue }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Ville</label>
+                    {{ form.city }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-2">Lien en ligne (si virtuel)</label>
+                {{ form.online_url }}
+            </div>
+
+            <!-- Grille pour les Dates -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Date & Heure de début *</label>
+                    {{ form.starts_at }}
+                    {% if form.starts_at.errors %}<p class="text-red-500 text-xs mt-1">{{ form.starts_at.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-2">Date & Heure de fin</label>
+                    {{ form.ends_at }}
+                </div>
+            </div>
+            
+            <div class="bg-[#eef8e6] border border-lime/50 rounded-xl p-4 flex items-start gap-3 mt-6">
+                <svg class="w-5 h-5 text-brand shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <p class="text-sm text-brand font-medium">Votre événement sera soumis à validation par un administrateur avant d'être publié.</p>
+            </div>
+            
+            <div class="pt-6 border-t border-gray-100 flex justify-end">
+                <button type="submit" class="btn-lime w-full sm:w-auto px-10 py-3.5">
+                    Créer l'événement
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

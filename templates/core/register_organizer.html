@@ -1,0 +1,63 @@
+{% extends "base/base.html" %}
+{% block title %}Devenir organisateur — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+    
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-extrabold text-brand tracking-tight mb-2">Devenir organisateur</h1>
+        <p class="text-sm text-gray-500">Créez et gérez vos événements sur X_event.</p>
+    </div>
+
+    <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-1">Nom d'utilisateur</label>
+                    {{ form.username }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-brand mb-1">Téléphone</label>
+                    {{ form.phone }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Adresse email</label>
+                {{ form.email }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Nom de l'organisation</label>
+                {{ form.organization_name }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Mot de passe</label>
+                {{ form.password }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Confirmer le mot de passe</label>
+                {{ form.password_confirm }}
+            </div>
+
+            <div class="bg-[#eef8e6] border border-lime/50 rounded-xl p-4 flex items-start gap-3 mt-4">
+                <svg class="w-5 h-5 text-brand shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <p class="text-xs text-brand font-medium">Votre compte devra être validé par l'administrateur avant de pouvoir publier votre premier événement.</p>
+            </div>
+
+            <button type="submit" class="btn-lime w-full py-3.5 mt-2">
+                Créer mon compte pro
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center text-sm text-gray-500 mt-6">
+        Déjà un compte ?
+        <a href="{% url 'core:login' %}" class="text-brand font-bold hover:underline">Se connecter</a>
+    </p>
+</div>
+{% endblock %}

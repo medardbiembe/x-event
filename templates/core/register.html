@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}
+{% block title %}Inscription — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+    
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-extrabold text-brand tracking-tight mb-2">Créer un compte</h1>
+        <p class="text-sm text-gray-500">Rejoignez X_event pour réserver vos prochains billets.</p>
+    </div>
+
+    <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Nom d'utilisateur</label>
+                {{ form.username }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Adresse email</label>
+                {{ form.email }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-brand mb-1">Mot de passe</label>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="btn-lime w-full py-3.5 mt-2">
+                Créer mon compte
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center text-sm text-gray-500 mt-6">
+        Déjà un compte ?
+        <a href="{% url 'core:login' %}" class="text-brand font-bold hover:underline">Se connecter</a>
+    </p>
+</div>
+{% endblock %}
