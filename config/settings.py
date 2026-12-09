@@ -21,15 +21,20 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
+# En production sur Render, DEBUG doit être False
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-# 👇 On ajoute ton URL Render directement ici pour être sûr que ça marche
+# On autorise explicitement ton URL Render, localhost, etc.
 ALLOWED_HOSTS = [
-    h.strip() for h in os.getenv(
-        "ALLOWED_HOSTS", 
-        "127.0.0.1,localhost,x-event-d7ed.onrender.com"
-    ).split(",")
-    if h.strip()
+    "127.0.0.1",
+    "localhost",
+    "x-event-d7ed.onrender.com",
+    ".onrender.com",  # Autorise tous les sous-domaines Render
+]
+
+# Très important pour Render (évite l'erreur 400 CSRF)
+CSRF_TRUSTED_ORIGINS = [
+    "https://x-event-d7ed.onrender.com",
 ]
 
 
