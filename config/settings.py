@@ -10,7 +10,7 @@ import dj_database_url
 from dotenv import load_dotenv
 
 # ============================================================
-# BASE_DIR + CHARGEMENT .env (AVANT tout le reste)
+# BASE_DIR + CHARGEMENT .env
 # ============================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -19,9 +19,9 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 # SÉCURITÉ
 # ============================================================
-SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
-    raise ValueError(f"SECRET_KEY manquante dans {BASE_DIR / '.env'}")
+# Si la clé n'est pas dans le .env (comme sur Render), on met une clé par défaut pour ne pas planter.
+# Render utilisera la vraie clé qu'on a mise dans les "Environment Variables".
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
@@ -62,7 +62,7 @@ AUTH_USER_MODEL = 'core.User'
 # ============================================================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # 👈 Ajouté pour Render
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # 👈 Obligatoire pour Render
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -101,7 +101,7 @@ TEMPLATES = [
 # ============================================================
 # BASE DE DONNÉES
 # ============================================================
-# En local, utilise SQLite. Sur Render, utilise PostgreSQL via DATABASE_URL.
+# En local : SQLite. Sur Render : PostgreSQL (via l'URL).
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
