@@ -19,14 +19,16 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 # SÉCURITÉ
 # ============================================================
-# Si la clé n'est pas dans le .env (comme sur Render), on met une clé par défaut pour ne pas planter.
-# Render utilisera la vraie clé qu'on a mise dans les "Environment Variables".
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
+# 👇 On ajoute ton URL Render directement ici pour être sûr que ça marche
 ALLOWED_HOSTS = [
-    h.strip() for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    h.strip() for h in os.getenv(
+        "ALLOWED_HOSTS", 
+        "127.0.0.1,localhost,x-event-d7ed.onrender.com"
+    ).split(",")
     if h.strip()
 ]
 
