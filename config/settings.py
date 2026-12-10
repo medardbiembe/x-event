@@ -21,6 +21,7 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
+# Sur Render, on met False. Sur ton PC, tu as True dans ton .env.
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
@@ -30,6 +31,7 @@ ALLOWED_HOSTS = [
     ".onrender.com",
 ]
 
+# 👇 TRÈS IMPORTANT POUR LA CONNEXION (Erreur CSRF)
 CSRF_TRUSTED_ORIGINS = [
     "https://x-event-d7ed.onrender.com",
 ]
@@ -151,7 +153,6 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# 👇 On s'assure que le dossier existe pour Render
 if not os.path.exists(STATIC_ROOT):
     os.makedirs(STATIC_ROOT)
 
