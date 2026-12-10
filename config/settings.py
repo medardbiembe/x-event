@@ -21,7 +21,7 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
-# Sur Render, on met False. Sur ton PC, tu as True dans ton .env.
+# Sur Render, on met False. Sur ton PC, tu peux mettre True dans ton .env.
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
@@ -31,7 +31,7 @@ ALLOWED_HOSTS = [
     ".onrender.com",
 ]
 
-# 👇 TRÈS IMPORTANT POUR LA CONNEXION (Erreur CSRF)
+# 👇 Très important pour la connexion sur Render (évite l'erreur CSRF)
 CSRF_TRUSTED_ORIGINS = [
     "https://x-event-d7ed.onrender.com",
 ]
@@ -163,12 +163,17 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # ============================================================
-# EMAIL
+# EMAIL (Configuration Brevo / SMTP)
 # ============================================================
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend",
 )
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@x-event.local")
 
 
