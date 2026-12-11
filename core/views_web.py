@@ -479,7 +479,7 @@ def register_organizer(request):
 
 
 # ============================================================
-# INVITATION CONTRÔLEUR (AVEC LOG D'ERREUR)
+# INVITATION CONTRÔLEUR (AVEC L'API BREVO)
 # ============================================================
 @login_required
 def organizer_invite_controller(request, event_pk):
@@ -508,32 +508,42 @@ def organizer_invite_controller(request, event_pk):
             accept_url = f"{base_url}{reverse('core:accept_invitation', args=[token])}"
 
             try:
-                send_mail(
+                # 👇 NOUVELLE MÉTHODE : L'API WEB DE BREVO (Port 443)
+                import sib_api_v3_sdk
+                from sib_api_v3_sdk.rest import ApiException
+                
+                configuration = sib_api_v3_sdk.Configuration()
+                configuration.api_key['api-key'] = os.getenv("BREVO_API_KEY", "")
+
+                api_instance = sib_api_v3_sdk.TransactionalEmailsApi(sib_api_v3_sdk.ApiClient(configuration))
+                
+                send_smtp_email = sib_api_v3_sdk.SendSmtpEmail(
+                    to=[{"email": email}],
+                    sender={"name": "X_event", "email": "x_event243@outlook.com"},
                     subject=f"Invitation controleur - {event.title}",
-                    message=(
+                    text_content=(
                         f"Bonjour,\n\n"
                         f"{request.user.username} vous invite a controler les billets "
                         f"de l'evenement \"{event.title}\".\n\n"
                         f"Acceptez l'invitation ici : {accept_url}\n\n"
                         f"Ce lien expire dans 7 jours.\n\n"
                         f"L'equipe X_event"
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[email],
-                    fail_silently=False,
+                    )
                 )
+                
+                api_instance.send_transac_email(send_smtp_email)
                 messages.success(request, f"Invitation envoyee a {email}.")
+                
             except Exception as e:
-                # 👇 IMPRIME L'ERREUR EXACTE DANS LES LOGS DE RENDER
+                # 👇 AFFICHE L'ERREUR DANS LES LOGS RENDER
                 import traceback
                 print("=========================================")
-                print("ERREUR D'ENVOI D'EMAIL :", str(e))
+                print("ERREUR API BREVO :", str(e))
                 print(traceback.format_exc())
                 print("=========================================")
-                
                 messages.warning(
                     request,
-                    f"Email non envoye. Lien à copier : {accept_url}"
+                    f"Erreur email. Lien à copier : {accept_url}"
                 )
 
             return redirect("core:organizer_event_detail", pk=event.pk)
