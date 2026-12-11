@@ -21,19 +21,17 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
-# Sur Render, on met False. Sur ton PC, tu peux mettre True dans ton .env.
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "x-event-d7ed.onrender.com",
+    "x-event-d7ed.onrender.com", # 👈 Remplace par ta vraie URL Render si elle a changé
     ".onrender.com",
 ]
 
-# 👇 Très important pour la connexion sur Render (évite l'erreur CSRF)
 CSRF_TRUSTED_ORIGINS = [
-    "https://x-event-d7ed.onrender.com",
+    "https://x-event-d7ed.onrender.com", # 👈 Remplace par ta vraie URL Render
 ]
 
 
@@ -68,7 +66,7 @@ AUTH_USER_MODEL = 'core.User'
 # ============================================================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # 👈 Pour Render
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -163,18 +161,20 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # ============================================================
-# EMAIL (Configuration Brevo / SMTP)
+# EMAIL (Configuration Brevo / SMTP pour Render)
 # ============================================================
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
-    "django.core.mail.backends.console.EmailBackend",
+    "django.core.mail.backends.smtp.EmailBackend", # 👈 SMTP par défaut pour envoyer de vrais mails
 )
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
-EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "2525")) # 👈 Port 2525 (passes les pare-feux de Render)
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@x-event.local")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "X_event <x_event243@outlook.com>")
+
+EMAIL_TIMEOUT = 10 # 👈 Évite que le serveur ne crashe si Brevo met trop de temps
 
 
 # ============================================================

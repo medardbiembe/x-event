@@ -527,8 +527,6 @@ def organizer_invite_controller(request, event_pk):
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=[email],
                     fail_silently=False,
-                    auth_user=email_user,
-                    auth_password=email_password,
                 )
                 messages.success(request, f"Invitation envoyee a {email}.")
             except Exception as e:
