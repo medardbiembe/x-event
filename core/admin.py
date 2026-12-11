@@ -172,3 +172,54 @@ class AuditLogAdmin(ReadOnlyMixin, admin.ModelAdmin):
     list_filter = ("action",)
     search_fields = ("target", "actor__username")
     date_hierarchy = "created_at"
+    
+from django.contrib import admin, messages
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.utils.html import format_html
+from .models import (AuditLog, ControllerAccess, Event, Order, Organizer,
+                     Payment, Ticket, TicketType, User, ControllerInvitation)
+
+# ... (garde ta fonction log() et ReadOnlyMixin) ...
+
+@admin.register(Order)
+class OrderAdmin(ReadOnlyMixin, admin.ModelAdmin):
+    list_display = ("id", "buyer", "ticket_type", "quantity", "total", "status_badge", "created_at")
+    list_filter = ("status", "ticket_type__event")
+    search_fields = ("buyer__username", "buyer__email", "idempotency_key")
+    date_hierarchy = "created_at"
+
+    # 👇 AJOUTE CETTE FONCTION POUR LES BADGES DE COULEUR
+    @admin.display(description="Statut")
+    def status_badge(self, obj):
+        colors = {
+            'paid': '#eef8e6', # Vert clair
+            'pending': '#fef3c7', # Jaune clair
+            'failed': '#fee2e2', # Rouge clair
+            'expired': '#f3f4f6', # Gris clair
+        }
+        text_colors = {
+            'paid': '#065f46',
+            'pending': '#92400e',
+            'failed': '#991b1b',
+            'expired': '#374151',
+        }
+        return format_html(
+            '<span style="background-color: {}; color: {}; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 11px;">{}</span>',
+            colors.get(obj.status, '#f3f4f6'),
+            text_colors.get(obj.status, '#374151'),
+            obj.get_status_display().upper()
+        )
+
+
+@admin.register(Event)
+class EventAdmin(admin.ModelAdmin):
+    list_display = ("title", "organizer", "category", "city", "starts_at", "status_badge")
+    # ...
+
+    @admin.display(description="Statut")
+    def status_badge(self, obj):
+        if obj.status == 'published':
+            return format_html('<span style="color: #065f46; font-weight: bold;">✅ Publié</span>')
+        elif obj.status == 'pending':
+            return format_html('<span style="color: #92400e; font-weight: bold;">⏳ En attente</span>')
+        return format_html('<span style="color: #991b1b; font-weight: bold;">❌ Rejeté</span>')

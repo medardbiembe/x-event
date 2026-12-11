@@ -57,28 +57,47 @@ INSTALLED_APPS = [
 
 
 # ============================================================
-# JAZZMIN CONFIGURATION (Admin Design)
+# JAZZMIN CONFIGURATION (Admin Design Premium)
 # ============================================================
 JAZZMIN_SETTINGS = {
     "site_title": "X_event Admin",
     "site_header": "X_event",
     "site_brand": "X_event 🎫",
-    "welcome_sign": "Bienvenue sur la plateforme X_event",
-    "copyright": "X_event",
+    "site_icon": None,
+    "welcome_sign": "Bienvenue sur la plateforme de gestion X_event",
+    "copyright": "X_event Ltd",
     "search_model": ["core.Event", "core.Order", "core.User"],
     
-    # 👇 Activation de l'interface et du mode sombre
+    # Design
     "show_ui_builder": False,
     "changeform_format": "horizontal_tabs",
-    "show_theme_chooser": True, 
+    "show_theme_chooser": True, # 👈 Active le bouton Mode Sombre
     
+    # Menu personnalisé
     "custom_links": {
         "core": [{
-            "name": "Retour au site",
+            "name": "Retour au site public",
             "url": "/", 
             "icon": "fas fa-globe",
             "permissions": ["core.view_event"]
         }]
+    },
+    
+    # Icônes pour chaque modèle (Très important pour le look pro)
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "core.User": "fas fa-user-tie",
+        "core.Event": "fas fa-calendar-alt",
+        "core.TicketType": "fas fa-ticket-alt",
+        "core.Order": "fas fa-shopping-cart",
+        "core.Ticket": "fas fa-qrcode",
+        "core.Payment": "fas fa-credit-card",
+        "core.Organizer": "fas fa-building",
+        "core.ControllerAccess": "fas fa-user-shield",
+        "core.ControllerInvitation": "fas fa-envelope-open-text",
+        "core.AuditLog": "fas fa-history",
     },
 }
 
@@ -103,7 +122,7 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_legacy_style": False,
     "sidebar_nav_flat_style": False,
     
-    # 👇 Les thèmes (Clair par défaut, Sombre au clic sur la lune)
+    # Mode clair par défaut, mode sombre au clic sur la lune
     "theme": "flatly",             
     "dark_mode_theme": "darkly",   
 
