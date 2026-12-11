@@ -160,7 +160,6 @@ def checkout(request, ticket_type_id):
             idempotency_key = f"web-{request.user.pk}-{timezone.now().timestamp()}"
             
             try:
-                # 1. On crée la commande (réserve le stock)
                 order = services.create_order(
                     buyer=request.user,
                     ticket_type_id=tt.id,
@@ -168,7 +167,6 @@ def checkout(request, ticket_type_id):
                     idempotency_key=idempotency_key,
                 )
                 
-                # 2. On simule le paiement Mobile Money
                 services.confirm_payment(
                     order_id=order.id,
                     provider=provider,
@@ -481,7 +479,7 @@ def register_organizer(request):
 
 
 # ============================================================
-# INVITATION CONTRÔLEUR
+# INVITATION CONTRÔLEUR (AVEC LOG D'ERREUR)
 # ============================================================
 @login_required
 def organizer_invite_controller(request, event_pk):
@@ -509,10 +507,6 @@ def organizer_invite_controller(request, event_pk):
             base_url = request.build_absolute_uri("/")[:-1]
             accept_url = f"{base_url}{reverse('core:accept_invitation', args=[token])}"
 
-            # 👇 CONNEXION SMTP AVEC BREVO
-            email_user = os.getenv("EMAIL_HOST_USER", "c72d0c001@smtp-brevo.com")
-            email_password = os.getenv("EMAIL_HOST_PASSWORD", "")
-
             try:
                 send_mail(
                     subject=f"Invitation controleur - {event.title}",
@@ -530,9 +524,16 @@ def organizer_invite_controller(request, event_pk):
                 )
                 messages.success(request, f"Invitation envoyee a {email}.")
             except Exception as e:
+                # 👇 IMPRIME L'ERREUR EXACTE DANS LES LOGS DE RENDER
+                import traceback
+                print("=========================================")
+                print("ERREUR D'ENVOI D'EMAIL :", str(e))
+                print(traceback.format_exc())
+                print("=========================================")
+                
                 messages.warning(
                     request,
-                    f"Erreur email ({e}). Lien a transmettre manuellement : {accept_url}"
+                    f"Email non envoye. Lien à copier : {accept_url}"
                 )
 
             return redirect("core:organizer_event_detail", pk=event.pk)
