@@ -1,9 +1,10 @@
 import io
+import os
+import base64
 import logging
 
 import qrcode
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
 from .models import Ticket
@@ -37,42 +38,48 @@ def send_ticket_email(ticket: Ticket) -> bool:
         logger.exception("Erreur generation PDF pour ticket %s", ticket.code)
         return False
 
-    # 3. Préparer l'email
+    # 3. Préparer l'email (HTML)
     context = {"ticket": ticket, "event": event, "buyer": buyer}
     subject = f"Votre billet pour {event.title}"
-    text_body = (
-        f"Bonjour {buyer.first_name or buyer.username},\n\n"
-        f"Merci pour votre achat.\n\n"
-        f"Votre billet est en pièce jointe (format PDF). Il contient votre QR Code d'accès.\n\n"
-        f"Evenement : {event.title}\n"
-        f"Date : {event.starts_at:%d/%m/%Y a %H:%M}\n"
-        f"Lieu : {event.venue or event.city or 'A confirmer'}\n"
-        f"Porteur : {ticket.holder_name}\n\n"
-        f"A bientot,\nL'equipe X_event"
-    )
-
+    
     try:
         html_body = render_to_string("emails/ticket.html", context)
     except Exception:
         html_body = None
 
-    msg = EmailMultiAlternatives(
-        subject=subject,
-        body=text_body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[buyer.email],
-    )
-    if html_body:
-        msg.attach_alternative(html_body, "text/html")
-
-    # 4. Joindre le PDF
-    msg.attach(f"billet-{ticket.code[:8]}.pdf", pdf_bytes, "application/pdf")
-
+    # 4. Envoi via l'API Brevo (Port 443, jamais bloqué par Render)
     try:
-        msg.send(fail_silently=False)
+        import sib_api_v3_sdk
+        
+        configuration = sib_api_v3_sdk.Configuration()
+        configuration.api_key['api-key'] = os.getenv("BREVO_API_KEY", "")
+
+        api_instance = sib_api_v3_sdk.TransactionalEmailsApi(sib_api_v3_sdk.ApiClient(configuration))
+
+        # Encodage du PDF en Base64
+        pdf_base64 = base64.b64encode(pdf_bytes).decode('utf-8')
+
+        send_smtp_email = sib_api_v3_sdk.SendSmtpEmail(
+            to=[{"email": buyer.email}],
+            sender={"name": "X_event", "email": "x_event243@outlook.com"},
+            subject=subject,
+            html_content=html_body,
+            attachment=[{
+                "content": pdf_base64,
+                "name": f"billet-{ticket.code[:8]}.pdf"
+            }]
+        )
+
+        api_instance.send_transac_email(send_smtp_email)
         logger.info("Email avec PDF envoye pour ticket %s a %s", ticket.code, buyer.email)
         return True
-    except Exception:
+
+    except Exception as e:
+        import traceback
+        print("=========================================")
+        print("ERREUR ENVOI BILLET BREVO :", str(e))
+        print(traceback.format_exc())
+        print("=========================================")
         logger.exception("Echec envoi email pour ticket %s", ticket.code)
         return False
 
