@@ -26,12 +26,12 @@ DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "x-event-d7ed.onrender.com", # 👈 Remplace par ta vraie URL Render si elle a changé
+    "x-event-i2ck.onrender.com", 
     ".onrender.com",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://x-event-d7ed.onrender.com", # 👈 Remplace par ta vraie URL Render
+    "https://x-event-i2ck.onrender.com",
 ]
 
 
@@ -39,6 +39,7 @@ CSRF_TRUSTED_ORIGINS = [
 # APPLICATIONS
 # ============================================================
 INSTALLED_APPS = [
+    'jazzmin', # 👈 Doit être avant django.contrib.admin
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -53,6 +54,68 @@ INSTALLED_APPS = [
     # Local
     'core',
 ]
+
+
+# ============================================================
+# JAZZMIN CONFIGURATION (Admin Design)
+# ============================================================
+JAZZMIN_SETTINGS = {
+    "site_title": "X_event Admin",
+    "site_header": "X_event",
+    "site_brand": "X_event 🎫",
+    "welcome_sign": "Bienvenue sur la plateforme X_event",
+    "copyright": "X_event",
+    "search_model": ["core.Event", "core.Order", "core.User"],
+    
+    # 👇 Activation de l'interface et du mode sombre
+    "show_ui_builder": False,
+    "changeform_format": "horizontal_tabs",
+    "show_theme_chooser": True, 
+    
+    "custom_links": {
+        "core": [{
+            "name": "Retour au site",
+            "url": "/", 
+            "icon": "fas fa-globe",
+            "permissions": ["core.view_event"]
+        }]
+    },
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "navbar_small_text": False,
+    "footer_small_text": False,
+    "body_small_text": False,
+    "brand_small_text": False,
+    "brand_colour": "navbar-success",
+    "accent": "accent-lime",
+    "navbar": "navbar-dark",
+    "no_navbar_border": False,
+    "navbar_fixed": True,
+    "layout_boxed": False,
+    "footer_fixed": False,
+    "sidebar_fixed": True,
+    "sidebar": "sidebar-dark-success",
+    "sidebar_nav_small_text": False,
+    "sidebar_disable_expand": False,
+    "sidebar_nav_child_indent": False,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_flat_style": False,
+    
+    # 👇 Les thèmes (Clair par défaut, Sombre au clic sur la lune)
+    "theme": "flatly",             
+    "dark_mode_theme": "darkly",   
+
+    "button_classes": {
+        "primary": "btn-primary",
+        "secondary": "btn-secondary",
+        "info": "btn-info",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success"
+    }
+}
 
 
 # ============================================================
@@ -106,12 +169,10 @@ TEMPLATES = [
 # BASE DE DONNÉES
 # ============================================================
 if os.getenv("DATABASE_URL"):
-    # Sur Render / Aiven
     DATABASES = {
         'default': dj_database_url.config(conn_max_age=600)
     }
 else:
-    # En local (SQLite)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -161,20 +222,18 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # ============================================================
-# EMAIL (Configuration Brevo / SMTP pour Render)
+# EMAIL (Brevo API)
 # ============================================================
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
-    "django.core.mail.backends.smtp.EmailBackend", # 👈 SMTP par défaut pour envoyer de vrais mails
+    "django.core.mail.backends.console.EmailBackend",
 )
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
-EMAIL_PORT = int(os.getenv("EMAIL_PORT", "2525")) # 👈 Port 2525 (passes les pare-feux de Render)
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "2525"))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "X_event <x_event243@outlook.com>")
-
-EMAIL_TIMEOUT = 10 # 👈 Évite que le serveur ne crashe si Brevo met trop de temps
 
 
 # ============================================================
