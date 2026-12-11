@@ -1,3 +1,4 @@
+import os
 import secrets
 from datetime import timedelta
 
@@ -168,7 +169,6 @@ def checkout(request, ticket_type_id):
                 )
                 
                 # 2. On simule le paiement Mobile Money
-                # (En prod, on redirigerait vers FlexPay ici)
                 services.confirm_payment(
                     order_id=order.id,
                     provider=provider,
@@ -188,9 +188,9 @@ def checkout(request, ticket_type_id):
 
     return render(request, "core/checkout.html", {"ticket_type": tt, "form": form})
 
+
 @login_required
 def order_confirmation(request, pk):
-    # On récupère la commande qui appartient à l'utilisateur connecté
     current_order = get_object_or_404(
         Order.objects.select_related("ticket_type__event", "buyer"),
         pk=pk, 
@@ -203,11 +203,11 @@ def order_confirmation(request, pk):
         "tickets": tickets,
     })
 
+
 @login_required
 def my_tickets(request):
     now = timezone.now()
     
-    # 👇 FILTRE : Uniquement les billets dont l'événement n'est pas terminé
     tickets = Ticket.objects.filter(
         order__buyer=request.user
     ).filter(
@@ -509,6 +509,10 @@ def organizer_invite_controller(request, event_pk):
             base_url = request.build_absolute_uri("/")[:-1]
             accept_url = f"{base_url}{reverse('core:accept_invitation', args=[token])}"
 
+            # 👇 CONNEXION SMTP AVEC BREVO
+            email_user = os.getenv("EMAIL_HOST_USER", "c72d0c001@smtp-brevo.com")
+            email_password = os.getenv("EMAIL_HOST_PASSWORD", "")
+
             try:
                 send_mail(
                     subject=f"Invitation controleur - {event.title}",
@@ -523,12 +527,14 @@ def organizer_invite_controller(request, event_pk):
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=[email],
                     fail_silently=False,
+                    auth_user=email_user,
+                    auth_password=email_password,
                 )
                 messages.success(request, f"Invitation envoyee a {email}.")
-            except Exception:
+            except Exception as e:
                 messages.warning(
                     request,
-                    f"Lien d'invitation (a transmettre manuellement) : {accept_url}"
+                    f"Erreur email ({e}). Lien a transmettre manuellement : {accept_url}"
                 )
 
             return redirect("core:organizer_event_detail", pk=event.pk)
@@ -674,6 +680,8 @@ def scan_view(request):
                     result = {"ok": False, "reason": "Événement déjà terminé."}
                     
     return render(request, "core/scan.html", {"result": result, "code": code})
+
+
 @login_required
 def organizer_revoke_controller(request, event_pk, access_pk):
     """Permet à l'organisateur de retirer l'accès à un contrôleur."""
@@ -681,15 +689,12 @@ def organizer_revoke_controller(request, event_pk, access_pk):
         return redirect("core:home")
 
     try:
-        # On vérifie que l'événement appartient bien à cet organisateur
         event = Event.objects.get(pk=event_pk, organizer=request.user.organizer)
-        # On récupère l'accès du contrôleur
         access = ControllerAccess.objects.get(pk=access_pk, event=event)
     except (Event.DoesNotExist, ControllerAccess.DoesNotExist):
         messages.error(request, "Action impossible ou accès introuvable.")
         return redirect("core:organizer_dashboard")
 
-    # On désactive l'accès au lieu de le supprimer, pour garder une trace dans l'historique
     access.active = False
     access.save()
     
@@ -698,6 +703,7 @@ def organizer_revoke_controller(request, event_pk, access_pk):
         f"L'accès de {access.user.username} a été retiré pour cet événement."
     )
     return redirect("core:organizer_event_detail", pk=event.pk)
+
 
 # ============================================================
 # PAGES LÉGALES
