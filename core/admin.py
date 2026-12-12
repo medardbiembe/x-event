@@ -84,28 +84,29 @@ class TicketTypeInline(admin.TabularInline):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    # 👇 Ajout de image_preview pour éviter le crash
     list_display = ("title", "image_preview", "organizer", "category", "city", "starts_at", "status_badge")
     list_filter = ("status", "category", "city", "organizer__verified")
     search_fields = ("title", "organizer__name", "city")
     date_hierarchy = "starts_at"
     inlines = [TicketTypeInline]
     actions = ["approve", "reject", "suspend"]
-    readonly_fields = ("image_preview",) # 👈 Ajout ici
+    readonly_fields = ("image_preview",)
 
     @admin.display(description="Affiche")
     def image_preview(self, obj):
         if obj.safe_image_url:
+            # 👇 Correction : args fournis
             return format_html('<img src="{}" style="max-height: 50px; border-radius: 4px;" />', obj.safe_image_url)
-        return format_html('<span style="color: #9ca3af; font-size: 12px;">Aucune</span>')
+        return format_html('<span style="color: #9ca3af; font-size: 12px;">{}</span>', "Aucune")
 
     @admin.display(description="Statut")
     def status_badge(self, obj):
+        # 👇 Correction : args fournis pour éviter le crash
         if obj.status == 'published':
-            return format_html('<span style="color: #065f46; font-weight: bold;">✅ Publié</span>')
+            return format_html('<span style="color: #065f46; font-weight: bold;">{} {}</span>', "✅", "Publié")
         elif obj.status == 'pending':
-            return format_html('<span style="color: #92400e; font-weight: bold;">⏳ En attente</span>')
-        return format_html('<span style="color: #991b1b; font-weight: bold;">❌ Rejeté</span>')
+            return format_html('<span style="color: #92400e; font-weight: bold;">{} {}</span>', "⏳", "En attente")
+        return format_html('<span style="color: #991b1b; font-weight: bold;">{} {}</span>', "❌", "Rejeté")
 
     @admin.action(description="Approuver et publier (organisateur vérifié requis)")
     def approve(self, request, queryset):
