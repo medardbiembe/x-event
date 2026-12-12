@@ -84,12 +84,20 @@ class TicketTypeInline(admin.TabularInline):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ("title", "organizer", "category", "city", "starts_at", "status_badge")
+    # 👇 Ajout de image_preview pour éviter le crash
+    list_display = ("title", "image_preview", "organizer", "category", "city", "starts_at", "status_badge")
     list_filter = ("status", "category", "city", "organizer__verified")
     search_fields = ("title", "organizer__name", "city")
     date_hierarchy = "starts_at"
     inlines = [TicketTypeInline]
     actions = ["approve", "reject", "suspend"]
+    readonly_fields = ("image_preview",) # 👈 Ajout ici
+
+    @admin.display(description="Affiche")
+    def image_preview(self, obj):
+        if obj.safe_image_url:
+            return format_html('<img src="{}" style="max-height: 50px; border-radius: 4px;" />', obj.safe_image_url)
+        return format_html('<span style="color: #9ca3af; font-size: 12px;">Aucune</span>')
 
     @admin.display(description="Statut")
     def status_badge(self, obj):
