@@ -52,6 +52,16 @@ class Event(models.Model):
     class Meta:
         indexes = [models.Index(fields=["status", "starts_at"]), models.Index(fields=["city"])]
 
+    # 👇 LA PROPRIÉTÉ MAGIQUE POUR ÉVITER LE CRASH SUR RENDER 👇
+    @property
+    def safe_image_url(self):
+        try:
+            if self.image and self.image.url:
+                return self.image.url
+        except Exception:
+            pass
+        return None
+
 
 class TicketType(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="ticket_types")
@@ -109,10 +119,10 @@ def new_ticket_code():
 
 class Ticket(models.Model):
     class Status(models.TextChoices):
-        VALID = "valid"
-        USED = "used"
-        CANCELLED = "cancelled"
-        REFUNDED = "refunded"
+        VALID = "valid", "Valide"
+        USED = "used", "Utilisé"
+        CANCELLED = "cancelled", "Annulé"
+        REFUNDED = "refunded", "Remboursé"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=32, unique=True, default=new_ticket_code)
@@ -124,7 +134,7 @@ class Ticket(models.Model):
     used_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL,
                                 related_name="scanned_tickets")
 
-    # 👇 Nouvelle propriété pour vérifier si l'événement est terminé
+    # 👇 Propriété pour vérifier si l'événement est terminé
     @property
     def is_expired(self):
         event = self.ticket_type.event
@@ -155,9 +165,9 @@ class AuditLog(models.Model):
 class ControllerInvitation(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "En attente"
-        ACCEPTED = "accepted", "Acceptee"
-        EXPIRED = "expired", "Expiree"
-        CANCELLED = "cancelled", "Annulee"
+        ACCEPTED = "accepted", "Acceptée"
+        EXPIRED = "expired", "Expirée"
+        CANCELLED = "cancelled", "Annulée"
 
     email = models.EmailField()
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="invitations")
