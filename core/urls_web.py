@@ -42,4 +42,6 @@ urlpatterns = [
     path("cgu/", views_web.cgu_view, name="cgu"),
     path("mentions-legales/", views_web.mentions_legales_view, name="mentions_legales"),
     path("confidentialite/", views_web.confidentialite_view, name="confidentialite"),
+    
+    path("admin-dashboard/", views_web.admin_dashboard_view, name="admin_dashboard"),
 ]

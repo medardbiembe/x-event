@@ -273,10 +273,38 @@ def dashboard_router(request):
         return redirect("core:organizer_dashboard")
     elif role == "controller":
         return redirect("core:controller_dashboard")
-    elif role == "admin":
-        return redirect("/admin/")
+    elif role == "admin" or request.user.is_superuser:
+        return redirect("core:admin_dashboard")
     else:
         return redirect("core:home")
+
+
+# ============================================================
+# DASHBOARD ADMINISTRATEUR (FINANCES)
+# ============================================================
+@login_required
+def admin_dashboard_view(request):
+    if not request.user.is_superuser and request.user.role != 'admin':
+        messages.error(request, "Accès réservé à l'administrateur.")
+        return redirect("core:home")
+
+    total_events = Event.objects.count()
+    total_orders = Order.objects.filter(status=Order.Status.PAID).count()
+    
+    total_revenue = sum(tt.sold * tt.price for tt in TicketType.objects.all())
+    
+    total_commission = 0
+    for tt in TicketType.objects.select_related('event__organizer'):
+        commission_rate = tt.event.organizer.commission_rate
+        total_commission += (tt.sold * tt.price) * commission_rate
+
+    context = {
+        "total_events": total_events,
+        "total_orders": total_orders,
+        "total_revenue": total_revenue,
+        "total_commission": total_commission,
+    }
+    return render(request, "core/admin_dashboard.html", context)
 
 
 # ============================================================
@@ -508,7 +536,7 @@ def organizer_invite_controller(request, event_pk):
             accept_url = f"{base_url}{reverse('core:accept_invitation', args=[token])}"
 
             try:
-                # 👇 NOUVELLE MÉTHODE : L'API WEB DE BREVO (Port 443)
+                # 👇 MÉTHODE API BREVO
                 import sib_api_v3_sdk
                 from sib_api_v3_sdk.rest import ApiException
                 
@@ -535,7 +563,6 @@ def organizer_invite_controller(request, event_pk):
                 messages.success(request, f"Invitation envoyee a {email}.")
                 
             except Exception as e:
-                # 👇 AFFICHE L'ERREUR DANS LES LOGS RENDER
                 import traceback
                 print("=========================================")
                 print("ERREUR API BREVO :", str(e))
@@ -693,7 +720,6 @@ def scan_view(request):
 
 @login_required
 def organizer_revoke_controller(request, event_pk, access_pk):
-    """Permet à l'organisateur de retirer l'accès à un contrôleur."""
     if request.user.role != "organizer":
         return redirect("core:home")
 

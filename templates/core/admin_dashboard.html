@@ -1,0 +1,92 @@
+{% extends "base/base.html" %}
+{% block title %}Dashboard Admin — X_event{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-4">
+    
+    <!-- En-tête -->
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-2xl font-extrabold text-brand">Vue d'ensemble</h1>
+            <p class="text-sm text-gray-500 mt-1">Bonjour {{ user.username }}, voici les performances de X_event.</p>
+        </div>
+        <div class="hidden sm:block">
+            <a href="/admin/" class="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-light transition flex items-center gap-2">
+                ⚙️ Aller à l'admin Django
+            </a>
+        </div>
+    </div>
+
+    <!-- Cartes de Statistiques (Style de la vidéo) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        
+        <!-- Carte 1 : CA Global -->
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-lime opacity-20 rounded-full blur-xl -mr-5 -mt-5"></div>
+            <p class="text-sm font-medium text-gray-500 mb-1">Chiffre d'affaires global</p>
+            <p class="text-3xl font-extrabold text-brand">{{ total_revenue|floatformat:2 }} €</p>
+        </div>
+
+        <!-- Carte 2 : Commissions X_event -->
+        <div class="bg-brand rounded-2xl p-6 shadow-md relative overflow-hidden text-white">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-lime opacity-20 rounded-full blur-xl -mr-5 -mt-5"></div>
+            <p class="text-sm font-medium text-[#c5d1cc] mb-1">Vos commissions (Net)</p>
+            <p class="text-3xl font-extrabold text-lime">{{ total_commission|floatformat:2 }} €</p>
+        </div>
+
+        <!-- Carte 3 : Commandes -->
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <p class="text-sm font-medium text-gray-500 mb-1">Billets vendus (commandes)</p>
+            <p class="text-3xl font-extrabold text-gray-900">{{ total_orders }}</p>
+        </div>
+
+        <!-- Carte 4 : Événements -->
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <p class="text-sm font-medium text-gray-500 mb-1">Événements créés</p>
+            <p class="text-3xl font-extrabold text-gray-900">{{ total_events }}</p>
+        </div>
+    </div>
+
+    <!-- Section Graphiques (Simulation) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Graphique principal -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <h2 class="text-lg font-bold text-brand mb-4">Revenus des 6 derniers mois</h2>
+            <div class="h-64 flex items-end justify-between gap-2">
+                <!-- Barres simulées -->
+                <div class="w-full bg-gray-100 rounded-t-md relative group" style="height: 30%;"><div class="absolute bottom-0 w-full bg-brand rounded-t-md h-full"></div></div>
+                <div class="w-full bg-gray-100 rounded-t-md relative group" style="height: 50%;"><div class="absolute bottom-0 w-full bg-brand rounded-t-md h-full"></div></div>
+                <div class="w-full bg-gray-100 rounded-t-md relative group" style="height: 40%;"><div class="absolute bottom-0 w-full bg-brand rounded-t-md h-full"></div></div>
+                <div class="w-full bg-gray-100 rounded-t-md relative group" style="height: 70%;"><div class="absolute bottom-0 w-full bg-brand rounded-t-md h-full"></div></div>
+                <div class="w-full bg-gray-100 rounded-t-md relative group" style="height: 85%;"><div class="absolute bottom-0 w-full bg-lime rounded-t-md h-full"></div></div>
+                <div class="w-full bg-gray-100 rounded-t-md relative group" style="height: 100%;"><div class="absolute bottom-0 w-full bg-brand rounded-t-md h-full"></div></div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-400 mt-2">
+                <span>Juil</span><span>Août</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Déc</span>
+            </div>
+        </div>
+
+        <!-- Liste des derniers événements -->
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <h2 class="text-lg font-bold text-brand mb-4">Derniers événements</h2>
+            <div class="space-y-4">
+                <!-- Tu pourras boucler ici sur les derniers événements créés -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-offwhite rounded-lg flex items-center justify-center text-brand">🎵</div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Concert de Noël</p>
+                        <p class="text-xs text-gray-500">Publié · 120 billets</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-offwhite rounded-lg flex items-center justify-center text-brand">🎤</div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Conférence Tech</p>
+                        <p class="text-xs text-gray-500">En attente</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

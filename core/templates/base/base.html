@@ -70,9 +70,15 @@
             </a>
             
             <!-- Menu de droite -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-4">
                 {% if user.is_authenticated %}
-                    <span class="hidden sm:block text-sm text-gray-500 mr-2">Connecté : <strong class="text-brand">{{ user.username }}</strong></span>
+                    <span class="hidden sm:block text-sm text-gray-500">Connecté : <strong class="text-brand">{{ user.username }}</strong></span>
+                    
+                    {% if user.is_superuser %}
+                        <!-- 👇 LIEN DASHBOARD ADMIN SUR PC 👇 -->
+                        <a href="{% url 'core:admin_dashboard' %}" class="text-sm font-semibold text-brand hover:text-lime transition">Dashboard</a>
+                    {% endif %}
+                    
                     <a href="{% url 'core:logout' %}" class="text-sm font-medium text-gray-500 hover:text-red-600 transition">Déconnexion</a>
                 {% else %}
                     <a href="{% url 'core:login' %}" class="text-sm font-medium text-brand hover:text-brand-light">Connexion</a>
@@ -120,6 +126,7 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
             <span class="text-[10px] font-medium mt-1">Accueil</span>
         </a>
+        
         {% if user.is_authenticated %}
             {% if user.role == 'client' %}
             <a href="{% url 'core:my_tickets' %}" class="flex flex-col items-center text-gray-400 hover:text-brand">
@@ -136,6 +143,12 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                 <span class="text-[10px] font-medium mt-1">Scanner</span>
             </a>
+            {% elif user.is_superuser %}
+                <!-- 👇 LIEN DASHBOARD ADMIN SUR MOBILE 👇 -->
+                <a href="{% url 'core:admin_dashboard' %}" class="flex flex-col items-center text-brand hover:text-brand-light">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                    <span class="text-[10px] font-medium mt-1">Admin</span>
+                </a>
             {% endif %}
         {% else %}
             <a href="{% url 'core:login' %}" class="flex flex-col items-center text-gray-400 hover:text-brand">
