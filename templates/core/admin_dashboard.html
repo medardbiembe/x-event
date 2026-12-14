@@ -61,43 +61,6 @@
                     </span>
                     {% endif %}
                 </button>
-
-                <!-- Panneau déroulant en position FIXED pour passer au-dessus de tout -->
-                <div id="notif-panel"
-                     class="hidden fixed top-24 right-4 sm:right-8 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
-                     style="z-index: 99999;">
-                    <div class="p-4 border-b border-gray-100">
-                        <h3 class="text-sm font-bold text-brand">Organisateurs en attente</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Ils attendent votre validation</p>
-                    </div>
-
-                    <div class="max-h-96 overflow-y-auto">
-                        {% for org in pending_organizers %}
-                        <div class="p-4 border-b border-gray-50 hover:bg-offwhite transition">
-                            <p class="text-sm font-semibold text-gray-900 truncate">{{ org.name }}</p>
-                            <p class="text-xs text-gray-500 truncate">{{ org.owner.email }}</p>
-                            <p class="text-xs text-gray-400 mt-1">
-                                Inscrit le {{ org.created_at|date:"d/m/Y" }}
-                            </p>
-
-                            <div class="flex gap-2 mt-3">
-                                <a href="mailto:{{ org.owner.email }}?subject=Validation de votre compte X_event&body=Bonjour {{ org.name }},%0D%0A%0D%0AVotre compte organisateur X_event a été validé. Vous pouvez désormais publier vos événements.%0D%0A%0D%0AL'équipe X_event"
-                                   class="flex-1 text-xs bg-white border border-gray-200 text-brand font-semibold py-2 rounded-lg text-center hover:bg-gray-50 transition">
-                                    Contacter
-                                </a>
-                                <a href="{% url 'core:admin_validate_organizer' org.pk %}"
-                                   class="flex-1 text-xs bg-lime text-brand font-semibold py-2 rounded-lg text-center hover:bg-lime-hover transition">
-                                    Valider
-                                </a>
-                            </div>
-                        </div>
-                        {% empty %}
-                        <div class="p-6 text-center text-sm text-gray-500">
-                            Aucun organisateur en attente.
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
             </div>
 
             <a href="/admin/"
@@ -267,6 +230,43 @@
                 {% endfor %}
             </div>
         </div>
+    </div>
+</div>
+
+<!-- 👇 PANNEAU DÉPLACÉ ICI, EN DEHORS DU CONTENEUR PRINCIPAL 👇 -->
+<div id="notif-panel"
+     class="hidden fixed top-24 right-4 sm:right-8 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
+     style="z-index: 999999;">
+    <div class="p-4 border-b border-gray-100">
+        <h3 class="text-sm font-bold text-brand">Organisateurs en attente</h3>
+        <p class="text-xs text-gray-500 mt-0.5">Ils attendent votre validation</p>
+    </div>
+
+    <div class="max-h-96 overflow-y-auto">
+        {% for org in pending_organizers %}
+        <div class="p-4 border-b border-gray-50 hover:bg-offwhite transition">
+            <p class="text-sm font-semibold text-gray-900 truncate">{{ org.name }}</p>
+            <p class="text-xs text-gray-500 truncate">{{ org.owner.email }}</p>
+            <p class="text-xs text-gray-400 mt-1">
+                Inscrit le {{ org.created_at|date:"d/m/Y" }}
+            </p>
+
+            <div class="flex gap-2 mt-3">
+                <a href="mailto:{{ org.owner.email }}?subject=Validation de votre compte X_event&body=Bonjour {{ org.name }},%0D%0A%0D%0AVotre compte organisateur X_event a été validé. Vous pouvez désormais publier vos événements.%0D%0A%0D%0AL'équipe X_event"
+                   class="flex-1 text-xs bg-white border border-gray-200 text-brand font-semibold py-2 rounded-lg text-center hover:bg-gray-50 transition">
+                    Contacter
+                </a>
+                <a href="{% url 'core:admin_validate_organizer' org.pk %}"
+                   class="flex-1 text-xs bg-lime text-brand font-semibold py-2 rounded-lg text-center hover:bg-lime-hover transition">
+                    Valider
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-6 text-center text-sm text-gray-500">
+            Aucun organisateur en attente.
+        </div>
+        {% endfor %}
     </div>
 </div>
 
