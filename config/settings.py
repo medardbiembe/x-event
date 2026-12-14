@@ -26,7 +26,7 @@ DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "x-event-i2ck.onrender.com", 
+    "x-event-i2ck.onrender.com",
     ".onrender.com",
 ]
 
@@ -45,8 +45,8 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    
-    # 👇 CLOUDINARY (pour les images)
+
+    # Cloudinary (images)
     'cloudinary_storage',
     'django.contrib.staticfiles',
     'cloudinary',
@@ -61,30 +61,30 @@ INSTALLED_APPS = [
 
 
 # ============================================================
-# JAZZMIN CONFIGURATION (Admin Design Premium)
+# JAZZMIN
 # ============================================================
 JAZZMIN_SETTINGS = {
     "site_title": "X_event Admin",
     "site_header": "X_event",
-    "site_brand": "X_event 🎫",
+    "site_brand": "X_event",
     "site_icon": None,
     "welcome_sign": "Bienvenue sur la plateforme de gestion X_event",
     "copyright": "X_event Ltd",
     "search_model": ["core.Event", "core.Order", "core.User"],
-    
+
     "show_ui_builder": False,
     "changeform_format": "horizontal_tabs",
     "show_theme_chooser": True,
-    
+
     "custom_links": {
         "core": [{
             "name": "Retour au site public",
-            "url": "/", 
+            "url": "/",
             "icon": "fas fa-globe",
             "permissions": ["core.view_event"]
         }]
     },
-    
+
     "icons": {
         "auth": "fas fa-users-cog",
         "auth.user": "fas fa-user",
@@ -122,9 +122,9 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_compact_style": False,
     "sidebar_nav_legacy_style": False,
     "sidebar_nav_flat_style": False,
-    
-    "theme": "flatly",             
-    "dark_mode_theme": "darkly",   
+
+    "theme": "flatly",
+    "dark_mode_theme": "darkly",
 
     "button_classes": {
         "primary": "btn-primary",
@@ -234,8 +234,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 if not os.path.exists(STATIC_ROOT):
     os.makedirs(STATIC_ROOT)
 
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -301,7 +299,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# 👇 CLOUDINARY CONFIGURATION 👇
+# CLOUDINARY (Django 6 STORAGES)
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -309,8 +307,14 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
 }
 
-# Utiliser Cloudinary pour stocker les images uploadées (Media)
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 # ============================================================
