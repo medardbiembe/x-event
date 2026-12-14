@@ -10,8 +10,6 @@
     .anim-up {
         animation: fadeInUp 0.55s ease-out forwards;
         opacity: 0;
-        position: relative;
-        z-index: 1;
     }
     .d1 { animation-delay: 0.05s; }
     .d2 { animation-delay: 0.12s; }
@@ -48,9 +46,9 @@
             </p>
         </div>
 
-        <!-- 👇 z-50 sur le parent pour que le panneau passe devant -->
-        <div class="flex items-center gap-3 relative z-50">
-            <!-- 🔔 Cloche de notifications -->
+        <!-- Conteneur de la cloche : z-index très élevé -->
+        <div class="flex items-center gap-3 relative" style="z-index: 9999;">
+            <!-- Cloche de notifications -->
             <div class="relative">
                 <button onclick="toggleNotifications(event)"
                         class="relative w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:border-brand transition">
@@ -65,8 +63,10 @@
                     {% endif %}
                 </button>
 
-                <!-- 📥 Panneau déroulant -->
-                <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 z-[9999] overflow-hidden">
+                <!-- Panneau déroulant -->
+                <div id="notif-panel"
+                     class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
+                     style="z-index: 10000;">
                     <div class="p-4 border-b border-gray-100">
                         <h3 class="text-sm font-bold text-brand">Organisateurs en attente</h3>
                         <p class="text-xs text-gray-500 mt-0.5">Ils attendent votre validation</p>
