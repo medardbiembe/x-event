@@ -47,6 +47,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # 👇 AJOUTÉ POUR CLOUDINARY
+    'storages',
+
     # Third-party
     'rest_framework',
     'rest_framework_simplejwt',
@@ -295,7 +298,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# CLOUDINARY + STORAGES (django-storages compatible Django 6)
+# CLOUDINARY + STORAGES (django-storages)
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
