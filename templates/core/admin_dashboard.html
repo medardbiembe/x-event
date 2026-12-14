@@ -1,181 +1,137 @@
 {% extends "base/base.html" %}
-{% block title %}Dashboard Admin — X_event{% endblock %}
+{% block title %}Administration — X_event{% endblock %}
 
 {% block content %}
-<style>
-    /* Animation d'apparition des cartes */
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .anim-fade-in-up {
-        animation: fadeInUp 0.6s ease-out forwards;
-        opacity: 0;
-    }
-    .delay-1 { animation-delay: 0.1s; }
-    .delay-2 { animation-delay: 0.2s; }
-    .delay-3 { animation-delay: 0.3s; }
-    .delay-4 { animation-delay: 0.4s; }
+<div class="max-w-7xl mx-auto">
 
-    /* Animation de montée des barres */
-    .bar-fill {
-        transition: height 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-        height: 0%;
-    }
-
-    /* Effet "pulse" pour la carte des commissions */
-    @keyframes pulseGlow {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(200, 243, 102, 0.4); }
-        50% { box-shadow: 0 0 0 12px rgba(200, 243, 102, 0); }
-    }
-    .pulse-glow {
-        animation: pulseGlow 2.5s infinite;
-    }
-
-    /* Effet de survol sur les cartes */
-    .stat-card {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 24px rgba(10, 69, 51, 0.12);
-    }
-
-    /* Effet de survol sur les barres */
-    .bar-container:hover .bar-fill {
-        filter: brightness(1.1);
-    }
-</style>
-
-<div class="max-w-7xl mx-auto py-4">
-    
     <!-- En-tête -->
-    <div class="flex justify-between items-end mb-8 anim-fade-in-up">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-2xl font-extrabold text-brand">Vue d'ensemble</h1>
-            <p class="text-sm text-gray-500 mt-1">Bonjour {{ user.username }}, voici les performances de X_event.</p>
+            <p class="text-xs uppercase tracking-[0.18em] text-gray-400 font-semibold mb-2">
+                Administration
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-brand tracking-tight">
+                Tableau de bord
+            </h1>
+            <p class="text-sm text-gray-500 mt-2">
+                Synthèse globale de l'activité X_event.
+            </p>
         </div>
-        <div class="hidden sm:block">
-            <a href="/admin/" class="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-light transition flex items-center gap-2 shadow-sm">
-                ⚙️ Aller à l'admin Django
+
+        <div class="flex items-center gap-2">
+            <a href="/admin/"
+               class="px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-light transition">
+                Admin Django
             </a>
         </div>
     </div>
 
-    <!-- Cartes de Statistiques -->
+    <!-- Indicateurs principaux -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        
-        <div class="stat-card anim-fade-in-up delay-1 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-16 h-16 bg-lime opacity-20 rounded-full blur-xl -mr-5 -mt-5"></div>
-            <p class="text-sm font-medium text-gray-500 mb-1">Chiffre d'affaires global</p>
-            <p class="text-3xl font-extrabold text-brand">
-                <span class="counter" data-target="{{ total_revenue|floatformat:0 }}">0</span> €
+
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                Chiffre d'affaires
+            </p>
+            <p class="text-2xl font-bold text-brand mt-2">
+                {{ total_revenue|floatformat:2 }} €
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                Total encaissé sur la plateforme
             </p>
         </div>
 
-        <div class="stat-card pulse-glow anim-fade-in-up delay-2 bg-brand rounded-2xl p-6 shadow-md relative overflow-hidden text-white">
-            <div class="absolute top-0 right-0 w-16 h-16 bg-lime opacity-20 rounded-full blur-xl -mr-5 -mt-5"></div>
-            <p class="text-sm font-medium text-[#c5d1cc] mb-1">Vos commissions (Net)</p>
-            <p class="text-3xl font-extrabold text-lime">
-                <span class="counter" data-target="{{ total_commission|floatformat:2 }}">0</span> €
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                Commissions nettes
+            </p>
+            <p class="text-2xl font-bold text-brand mt-2">
+                {{ total_commission|floatformat:2 }} €
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                Part revenant à X_event
             </p>
         </div>
 
-        <div class="stat-card anim-fade-in-up delay-3 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-            <p class="text-sm font-medium text-gray-500 mb-1">Billets vendus (commandes)</p>
-            <p class="text-3xl font-extrabold text-gray-900">
-                <span class="counter" data-target="{{ total_orders }}">0</span>
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                Commandes payées
+            </p>
+            <p class="text-2xl font-bold text-gray-900 mt-2">
+                {{ total_orders }}
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                Transactions confirmées
             </p>
         </div>
 
-        <div class="stat-card anim-fade-in-up delay-4 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-            <p class="text-sm font-medium text-gray-500 mb-1">Événements créés</p>
-            <p class="text-3xl font-extrabold text-gray-900">
-                <span class="counter" data-target="{{ total_events }}">0</span>
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                Événements
+            </p>
+            <p class="text-2xl font-bold text-gray-900 mt-2">
+                {{ total_events }}
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                Tous statuts confondus
             </p>
         </div>
     </div>
 
-    <!-- Graphique & Derniers événements -->
+    <!-- Contenu principal -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Graphique dynamique -->
-        <div class="lg:col-span-2 anim-fade-in-up delay-3 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-lg font-bold text-brand">Revenus des 6 derniers mois</h2>
-                <span class="text-xs font-medium text-gray-400 bg-offwhite px-3 py-1 rounded-full">Mise à jour en direct</span>
+
+        <!-- Revenus 6 mois -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-base font-bold text-brand">Revenus des 6 derniers mois</h2>
+                    <p class="text-xs text-gray-500 mt-1">Montants encaissés par mois</p>
+                </div>
             </div>
-            
-            <div class="h-64 flex items-end justify-between gap-3">
+
+            <div class="h-56 flex items-end gap-4">
                 {% for m in monthly_revenue %}
-                <div class="w-full flex flex-col items-center group">
-                    <div class="w-full bg-gray-100 rounded-t-md relative flex-1 flex items-end">
-                        <div class="bar-fill w-full rounded-t-md {% if m.percent == 100 %}bg-lime{% else %}bg-brand{% endif %}"
-                             data-target-height="{{ m.percent }}%">
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                    <div class="w-full bg-gray-100 rounded-t-md flex items-end" style="height: 100%;">
+                        <div class="w-full rounded-t-md {% if m.percent == 100 %}bg-lime{% else %}bg-brand{% endif %}"
+                             style="height: {{ m.percent }}%;">
                         </div>
                     </div>
-                    <span class="text-xs text-gray-400 mt-2">{{ m.month }}</span>
-                    <span class="text-xs font-bold text-brand">{{ m.amount|floatformat:0 }} €</span>
+                    <span class="text-[11px] text-gray-500 mt-2">{{ m.month }}</span>
+                    <span class="text-[11px] text-gray-700 font-semibold">{{ m.amount|floatformat:0 }} €</span>
                 </div>
                 {% endfor %}
             </div>
         </div>
 
         <!-- Derniers événements -->
-        <div class="anim-fade-in-up delay-4 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-            <h2 class="text-lg font-bold text-brand mb-4">Derniers événements</h2>
-            <div class="space-y-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-6">
+            <h2 class="text-base font-bold text-brand mb-4">Derniers événements</h2>
+
+            <div class="divide-y divide-gray-100">
                 {% for event in derniers_events %}
-                <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-offwhite transition">
-                    <div class="w-10 h-10 bg-offwhite rounded-lg flex items-center justify-center text-brand shrink-0">
-                        {% if event.category == 'Musique' %}🎵{% elif event.category == 'Sport' %}⚽{% else %}🎤{% endif %}
+                <div class="py-3 flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-gray-900 truncate">{{ event.title }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">
+                            {{ event.organizer.name }}
+                        </p>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-sm font-bold text-gray-900 truncate">{{ event.title }}</p>
-                        <p class="text-xs text-gray-500">{{ event.get_status_display }} · {{ event.organizer.name }}</p>
-                    </div>
+                    <span class="text-[11px] font-semibold px-2 py-1 rounded-md whitespace-nowrap
+                        {% if event.status == 'published' %}bg-green-50 text-green-700
+                        {% elif event.status == 'pending' %}bg-amber-50 text-amber-700
+                        {% else %}bg-gray-100 text-gray-600{% endif %}">
+                        {{ event.get_status_display }}
+                    </span>
                 </div>
                 {% empty %}
-                <p class="text-sm text-gray-500">Aucun événement pour le moment.</p>
+                <p class="text-sm text-gray-500 py-4">
+                    Aucun événement enregistré.
+                </p>
                 {% endfor %}
             </div>
         </div>
     </div>
 </div>
-
-<script>
-    // 1. Animation des compteurs (de 0 jusqu'à la valeur)
-    document.querySelectorAll('.counter').forEach(counter => {
-        const target = parseFloat(counter.getAttribute('data-target')) || 0;
-        const duration = 1500; // 1.5 seconde
-        const startTime = performance.now();
-        const isFloat = target % 1 !== 0;
-
-        function updateCounter(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            // Fonction d'easing (easeOutExpo)
-            const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-            const currentValue = target * easeProgress;
-
-            counter.textContent = isFloat ? currentValue.toFixed(2) : Math.floor(currentValue);
-
-            if (progress < 1) {
-                requestAnimationFrame(updateCounter);
-            } else {
-                counter.textContent = isFloat ? target.toFixed(2) : target;
-            }
-        }
-        requestAnimationFrame(updateCounter);
-    });
-
-    // 2. Animation de montée des barres
-    setTimeout(() => {
-        document.querySelectorAll('.bar-fill').forEach(bar => {
-            const targetHeight = bar.getAttribute('data-target-height');
-            bar.style.height = targetHeight;
-        });
-    }, 300); // Un petit délai pour laisser la page se charger
-</script>
-
 {% endblock %}
