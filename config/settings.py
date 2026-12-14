@@ -45,10 +45,11 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'django.contrib.staticfiles',
 
-    # 👇 AJOUTÉ POUR CLOUDINARY
-    'storages',
+    # 👇 Cloudinary (ordre obligatoire : avant staticfiles)
+    'cloudinary_storage',
+    'django.contrib.staticfiles',
+    'cloudinary',
 
     # Third-party
     'rest_framework',
@@ -298,7 +299,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# CLOUDINARY + STORAGES (django-storages)
+# CLOUDINARY + STORAGES (Django 6)
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -308,7 +309,7 @@ CLOUDINARY_STORAGE = {
 
 STORAGES = {
     "default": {
-        "BACKEND": "storages.backends.cloudinary.CloudinaryStorage",
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
