@@ -280,10 +280,8 @@ def dashboard_router(request):
 
 
 # ============================================================
-# DASHBOARD ADMINISTRATEUR (FINANCES)
+# DASHBOARD ADMINISTRATEUR (FINANCES + NOTIFICATIONS)
 # ============================================================
-from datetime import timedelta
-
 @login_required
 def admin_dashboard_view(request):
     if not request.user.is_superuser and request.user.role != 'admin':
@@ -333,6 +331,24 @@ def admin_dashboard_view(request):
 
     derniers_events = Event.objects.select_related("organizer").order_by("-created_at")[:5]
 
+    # 👇 NOUVEAU : Organisateurs en attente de validation (pour la cloche)
+    pending_organizers = Organizer.objects.filter(
+        verified=False
+    ).select_related("owner").order_by("-created_at")
+    pending_count = pending_organizers.count()
+
+    # 👇 NOUVEAU : Top 5 événements par revenus
+    top_events = sorted(
+        Event.objects.all(),
+        key=lambda e: sum(tt.sold * tt.price for tt in e.ticket_types.all()),
+        reverse=True
+    )[:5]
+
+    # 👇 NOUVEAU : Dernières commandes payées
+    recent_orders = Order.objects.filter(
+        status=Order.Status.PAID
+    ).select_related("buyer", "ticket_type__event").order_by("-created_at")[:5]
+
     context = {
         "total_events": total_events,
         "total_orders": total_orders,
@@ -340,8 +356,14 @@ def admin_dashboard_view(request):
         "total_commission": total_commission,
         "monthly_revenue": monthly_revenue,
         "derniers_events": derniers_events,
+        # 👇 Nouvelles clés
+        "pending_organizers": pending_organizers,
+        "pending_count": pending_count,
+        "top_events": top_events,
+        "recent_orders": recent_orders,
     }
     return render(request, "core/admin_dashboard.html", context)
+
 
 # ============================================================
 # ESPACE ORGANISATEUR
@@ -787,3 +809,36 @@ def mentions_legales_view(request):
 
 def confidentialite_view(request):
     return render(request, "core/legal/confidentialite.html")
+
+
+# ============================================================
+# ACTIONS ADMINISTRATEUR (ORGANISATEURS)
+# ============================================================
+@login_required
+def admin_validate_organizer(request, pk):
+    """Valider un organisateur en un clic."""
+    if not request.user.is_superuser and request.user.role != 'admin':
+        return redirect("core:home")
+
+    organizer = get_object_or_404(Organizer, pk=pk)
+    organizer.verified = True
+    organizer.save()
+
+    messages.success(request, f"L'organisateur {organizer.name} a été validé.")
+    return redirect("core:admin_dashboard")
+
+
+@login_required
+def admin_reject_organizer(request, pk):
+    """Rejeter (désactiver) un organisateur."""
+    if not request.user.is_superuser and request.user.role != 'admin':
+        return redirect("core:home")
+
+    organizer = get_object_or_404(Organizer, pk=pk)
+    organizer.verified = False
+    organizer.owner.is_active = False
+    organizer.owner.save()
+    organizer.save()
+
+    messages.warning(request, f"L'organisateur {organizer.name} a été désactivé.")
+    return redirect("core:admin_dashboard")

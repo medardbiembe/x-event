@@ -43,5 +43,8 @@ urlpatterns = [
     path("mentions-legales/", views_web.mentions_legales_view, name="mentions_legales"),
     path("confidentialite/", views_web.confidentialite_view, name="confidentialite"),
     
+        #admin dashboard
     path("admin-dashboard/", views_web.admin_dashboard_view, name="admin_dashboard"),
+    path("admin-dashboard/organizers/<int:pk>/validate/", views_web.admin_validate_organizer, name="admin_validate_organizer"),
+    path("admin-dashboard/organizers/<int:pk>/reject/", views_web.admin_reject_organizer, name="admin_reject_organizer"),
 ]
