@@ -46,7 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
 
-    # 👇 Cloudinary (ordre obligatoire : avant staticfiles)
+    # Cloudinary (ordre obligatoire : cloudinary_storage avant staticfiles)
     'cloudinary_storage',
     'django.contrib.staticfiles',
     'cloudinary',
@@ -315,6 +315,9 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# 👇 SHIM OBLIGATOIRE POUR django-cloudinary-storage 0.3.0 SUR DJANGO 6+
+STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
 
 
 # ============================================================
