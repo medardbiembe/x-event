@@ -2,10 +2,39 @@
 {% block title %}Administration — X_event{% endblock %}
 
 {% block content %}
+<style>
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up {
+        animation: fadeInUp 0.55s ease-out forwards;
+        opacity: 0;
+    }
+    .d1 { animation-delay: 0.05s; }
+    .d2 { animation-delay: 0.12s; }
+    .d3 { animation-delay: 0.20s; }
+    .d4 { animation-delay: 0.28s; }
+    .d5 { animation-delay: 0.36s; }
+
+    .stat-card {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(10, 69, 51, 0.10);
+    }
+
+    .bar-fill {
+        transition: height 1s cubic-bezier(0.22, 1, 0.36, 1);
+        height: 0%;
+    }
+</style>
+
 <div class="max-w-7xl mx-auto">
 
     <!-- En-tête -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 anim-up">
         <div>
             <p class="text-xs uppercase tracking-[0.18em] text-gray-400 font-semibold mb-2">
                 Administration
@@ -18,63 +47,59 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
-            <a href="/admin/"
-               class="px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-light transition">
-                Admin Django
-            </a>
-        </div>
+        <a href="/admin/"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-light transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Admin Django
+        </a>
     </div>
 
     <!-- Indicateurs principaux -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="stat-card anim-up d1 bg-white rounded-xl border border-gray-200 p-5">
             <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
                 Chiffre d'affaires
             </p>
             <p class="text-2xl font-bold text-brand mt-2">
-                {{ total_revenue|floatformat:2 }} €
+                <span class="counter" data-target="{{ total_revenue|floatformat:2 }}">0</span> €
             </p>
-            <p class="text-xs text-gray-500 mt-1">
-                Total encaissé sur la plateforme
-            </p>
+            <p class="text-xs text-gray-500 mt-1">Total encaissé</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="stat-card anim-up d2 bg-white rounded-xl border border-gray-200 p-5">
             <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
                 Commissions nettes
             </p>
             <p class="text-2xl font-bold text-brand mt-2">
-                {{ total_commission|floatformat:2 }} €
+                <span class="counter" data-target="{{ total_commission|floatformat:2 }}">0</span> €
             </p>
-            <p class="text-xs text-gray-500 mt-1">
-                Part revenant à X_event
-            </p>
+            <p class="text-xs text-gray-500 mt-1">Part X_event</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="stat-card anim-up d3 bg-white rounded-xl border border-gray-200 p-5">
             <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
                 Commandes payées
             </p>
             <p class="text-2xl font-bold text-gray-900 mt-2">
-                {{ total_orders }}
+                <span class="counter" data-target="{{ total_orders }}">0</span>
             </p>
-            <p class="text-xs text-gray-500 mt-1">
-                Transactions confirmées
-            </p>
+            <p class="text-xs text-gray-500 mt-1">Transactions confirmées</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="stat-card anim-up d4 bg-white rounded-xl border border-gray-200 p-5">
             <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">
                 Événements
             </p>
             <p class="text-2xl font-bold text-gray-900 mt-2">
-                {{ total_events }}
+                <span class="counter" data-target="{{ total_events }}">0</span>
             </p>
-            <p class="text-xs text-gray-500 mt-1">
-                Tous statuts confondus
-            </p>
+            <p class="text-xs text-gray-500 mt-1">Tous statuts</p>
         </div>
     </div>
 
@@ -82,20 +107,18 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <!-- Revenus 6 mois -->
-        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <h2 class="text-base font-bold text-brand">Revenus des 6 derniers mois</h2>
-                    <p class="text-xs text-gray-500 mt-1">Montants encaissés par mois</p>
-                </div>
+        <div class="anim-up d3 lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
+            <div class="mb-6">
+                <h2 class="text-base font-bold text-brand">Revenus des 6 derniers mois</h2>
+                <p class="text-xs text-gray-500 mt-1">Montants encaissés par mois</p>
             </div>
 
             <div class="h-56 flex items-end gap-4">
                 {% for m in monthly_revenue %}
                 <div class="flex-1 flex flex-col items-center justify-end h-full">
                     <div class="w-full bg-gray-100 rounded-t-md flex items-end" style="height: 100%;">
-                        <div class="w-full rounded-t-md {% if m.percent == 100 %}bg-lime{% else %}bg-brand{% endif %}"
-                             style="height: {{ m.percent }}%;">
+                        <div class="bar-fill w-full rounded-t-md {% if m.percent == 100 %}bg-lime{% else %}bg-brand{% endif %}"
+                             data-height="{{ m.percent }}%">
                         </div>
                     </div>
                     <span class="text-[11px] text-gray-500 mt-2">{{ m.month }}</span>
@@ -106,17 +129,23 @@
         </div>
 
         <!-- Derniers événements -->
-        <div class="bg-white rounded-xl border border-gray-200 p-6">
+        <div class="anim-up d4 bg-white rounded-xl border border-gray-200 p-6">
             <h2 class="text-base font-bold text-brand mb-4">Derniers événements</h2>
 
             <div class="divide-y divide-gray-100">
                 {% for event in derniers_events %}
-                <div class="py-3 flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-sm font-semibold text-gray-900 truncate">{{ event.title }}</p>
-                        <p class="text-xs text-gray-500 mt-0.5">
-                            {{ event.organizer.name }}
-                        </p>
+                <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-lg bg-offwhite border border-gray-100 flex items-center justify-center text-brand shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-gray-900 truncate">{{ event.title }}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">{{ event.organizer.name }}</p>
+                        </div>
                     </div>
                     <span class="text-[11px] font-semibold px-2 py-1 rounded-md whitespace-nowrap
                         {% if event.status == 'published' %}bg-green-50 text-green-700
@@ -126,12 +155,38 @@
                     </span>
                 </div>
                 {% empty %}
-                <p class="text-sm text-gray-500 py-4">
-                    Aucun événement enregistré.
-                </p>
+                <p class="text-sm text-gray-500 py-4">Aucun événement enregistré.</p>
                 {% endfor %}
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    // Compteurs animés
+    document.querySelectorAll('.counter').forEach(el => {
+        const target = parseFloat(el.dataset.target) || 0;
+        const isFloat = target % 1 !== 0;
+        const duration = 1200;
+        const start = performance.now();
+
+        function tick(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const value = target * eased;
+            el.textContent = isFloat ? value.toFixed(2) : Math.floor(value);
+            if (p < 1) requestAnimationFrame(tick);
+            else el.textContent = isFloat ? target.toFixed(2) : target;
+        }
+        requestAnimationFrame(tick);
+    });
+
+    // Barres animées
+    setTimeout(() => {
+        document.querySelectorAll('.bar-fill').forEach(bar => {
+            bar.style.height = bar.dataset.height;
+        });
+    }, 200);
+</script>
+
 {% endblock %}

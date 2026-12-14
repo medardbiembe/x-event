@@ -282,6 +282,8 @@ def dashboard_router(request):
 # ============================================================
 # DASHBOARD ADMINISTRATEUR (FINANCES)
 # ============================================================
+from datetime import timedelta
+
 @login_required
 def admin_dashboard_view(request):
     if not request.user.is_superuser and request.user.role != 'admin':
@@ -340,6 +342,7 @@ def admin_dashboard_view(request):
         "derniers_events": derniers_events,
     }
     return render(request, "core/admin_dashboard.html", context)
+
 # ============================================================
 # ESPACE ORGANISATEUR
 # ============================================================
