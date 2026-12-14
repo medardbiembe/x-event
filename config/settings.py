@@ -45,11 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-
-    # Cloudinary (images)
-    'cloudinary_storage',
     'django.contrib.staticfiles',
-    'cloudinary',
 
     # Third-party
     'rest_framework',
@@ -61,7 +57,7 @@ INSTALLED_APPS = [
 
 
 # ============================================================
-# JAZZMIN
+# JAZZMIN CONFIGURATION
 # ============================================================
 JAZZMIN_SETTINGS = {
     "site_title": "X_event Admin",
@@ -299,7 +295,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# CLOUDINARY (Django 6 STORAGES)
+# CLOUDINARY + STORAGES (django-storages compatible Django 6)
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -309,7 +305,7 @@ CLOUDINARY_STORAGE = {
 
 STORAGES = {
     "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        "BACKEND": "storages.backends.cloudinary.CloudinaryStorage",
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
