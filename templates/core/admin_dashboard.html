@@ -233,7 +233,7 @@
     </div>
 </div>
 
-<!-- 👇 PANNEAU DÉPLACÉ ICI, EN DEHORS DU CONTENEUR PRINCIPAL 👇 -->
+<!-- PANNEAU DÉPLACÉ ICI, EN DEHORS DU CONTENEUR PRINCIPAL -->
 <div id="notif-panel"
      class="hidden fixed top-24 right-4 sm:right-8 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
      style="z-index: 999999;">
@@ -252,7 +252,7 @@
             </p>
 
             <div class="flex gap-2 mt-3">
-                <a href="mailto:{{ org.owner.email }}?subject=Validation de votre compte X_event&body=Bonjour {{ org.name }},%0D%0A%0D%0AVotre compte organisateur X_event a été validé. Vous pouvez désormais publier vos événements.%0D%0A%0D%0AL'équipe X_event"
+                <a href="{% url 'core:admin_contact_organizer' org.pk %}"
                    class="flex-1 text-xs bg-white border border-gray-200 text-brand font-semibold py-2 rounded-lg text-center hover:bg-gray-50 transition">
                     Contacter
                 </a>

@@ -47,4 +47,6 @@ urlpatterns = [
     path("admin-dashboard/", views_web.admin_dashboard_view, name="admin_dashboard"),
     path("admin-dashboard/organizers/<int:pk>/validate/", views_web.admin_validate_organizer, name="admin_validate_organizer"),
     path("admin-dashboard/organizers/<int:pk>/reject/", views_web.admin_reject_organizer, name="admin_reject_organizer"),
+    path("admin-dashboard/organizers/<int:pk>/contact/", views_web.admin_contact_organizer, name="admin_contact_organizer"),
+    path("admin-dashboard/organizers/<int:pk>/validate/", views_web.admin_validate_organizer, name="admin_validate_organizer"),
 ]

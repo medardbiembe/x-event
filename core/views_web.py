@@ -842,3 +842,139 @@ def admin_reject_organizer(request, pk):
 
     messages.warning(request, f"L'organisateur {organizer.name} a été désactivé.")
     return redirect("core:admin_dashboard")
+
+# ============================================================
+# EMAILS ORGANISATEURS (BREVO API)
+# ============================================================
+def _send_brevo_email(to_email, subject, html_content):
+    """Fonction utilitaire pour envoyer un email via Brevo."""
+    import sib_api_v3_sdk
+
+    configuration = sib_api_v3_sdk.Configuration()
+    configuration.api_key['api-key'] = os.getenv("BREVO_API_KEY", "")
+
+    api_instance = sib_api_v3_sdk.TransactionalEmailsApi(
+        sib_api_v3_sdk.ApiClient(configuration)
+    )
+
+    send_email = sib_api_v3_sdk.SendSmtpEmail(
+        to=[{"email": to_email}],
+        sender={"name": "X_event", "email": "x_event243@outlook.com"},
+        subject=subject,
+        html_content=html_content,
+    )
+
+    api_instance.send_transac_email(send_email)
+
+
+@login_required
+def admin_contact_organizer(request, pk):
+    """Email 1 : demande d'informations à un organisateur en attente."""
+    if not request.user.is_superuser and request.user.role != 'admin':
+        return redirect("core:home")
+
+    organizer = get_object_or_404(Organizer, pk=pk)
+
+    if organizer.verified:
+        messages.info(request, "Cet organisateur est déjà validé.")
+        return redirect("core:admin_dashboard")
+
+    email = organizer.owner.email
+    if not email:
+        messages.error(request, "Cet organisateur n'a pas d'adresse email.")
+        return redirect("core:admin_dashboard")
+
+    html_content = f"""
+    <p>Bonjour <strong>{organizer.name}</strong>,</p>
+
+    <p>Nous avons bien reçu votre demande de création de compte organisateur sur X_event.</p>
+
+    <p>Votre profil est en cours de validation par notre équipe afin de garantir la qualité des événements proposés sur la plateforme.</p>
+
+    <p>Pour finaliser votre inscription et activer votre espace professionnel, merci de nous répondre avec les informations suivantes :</p>
+    <ul>
+        <li>Le nom de votre organisation (si ce n'est pas déjà précisé)</li>
+        <li>Une brève description de vos événements à venir</li>
+        <li>Votre numéro de téléphone / WhatsApp (pour vous contacter rapidement)</li>
+    </ul>
+
+    <p>Dès que tout est validé, vous recevrez un email de confirmation. Vous pourrez alors accéder à votre tableau de bord, créer vos événements et suivre vos ventes en temps réel.</p>
+
+    <p>Si vous avez des questions, n'hésitez pas à répondre directement à cet email.</p>
+
+    <p>À très bientôt sur X_event,</p>
+    <p><strong>L'équipe X_event</strong></p>
+    """
+
+    try:
+        _send_brevo_email(
+            to_email=email,
+            subject="Demande d'informations – Votre compte organisateur X_event",
+            html_content=html_content,
+        )
+        messages.success(request, f"Email envoyé à {email}.")
+    except Exception as e:
+        import traceback
+        print("ERREUR BREVO CONTACT :", str(e))
+        print(traceback.format_exc())
+        messages.error(request, "Erreur lors de l'envoi de l'email.")
+
+    return redirect("core:admin_dashboard")
+
+
+@login_required
+def admin_validate_organizer(request, pk):
+    """Valide un organisateur ET lui envoie l'email de confirmation."""
+    if not request.user.is_superuser and request.user.role != 'admin':
+        return redirect("core:home")
+
+    organizer = get_object_or_404(Organizer, pk=pk)
+
+    if organizer.verified:
+        messages.info(request, "Cet organisateur est déjà validé.")
+        return redirect("core:admin_dashboard")
+
+    organizer.verified = True
+    organizer.save()
+
+    email = organizer.owner.email
+    if email:
+        html_content = f"""
+        <p>Bonjour <strong>{organizer.name}</strong>,</p>
+
+        <p><strong>Bonne nouvelle : votre compte organisateur sur X_event a été validé.</strong></p>
+
+        <p>Vous pouvez dès maintenant vous connecter à votre espace professionnel pour créer vos événements, définir vos catégories de billets et suivre vos ventes.</p>
+
+        <p>Pour finaliser votre configuration et préparer vos premiers paiements, merci de nous répondre avec :</p>
+        <ul>
+            <li>le nom exact de votre structure ;</li>
+            <li>votre numéro Mobile Money ou vos coordonnées bancaires ;</li>
+            <li>une pièce justificative si nécessaire.</li>
+        </ul>
+
+        <p>Nous vous enverrons ensuite les instructions pour recevoir les fonds de vos ventes.</p>
+
+        <p>À très bientôt,<br>
+        <strong>L’équipe X_event</strong></p>
+        """
+
+        try:
+            _send_brevo_email(
+                to_email=email,
+                subject="Votre compte organisateur X_event est validé",
+                html_content=html_content,
+            )
+            messages.success(request, f"{organizer.name} validé + email envoyé à {email}.")
+        except Exception as e:
+            import traceback
+            print("ERREUR BREVO VALIDATION :", str(e))
+            print(traceback.format_exc())
+            messages.warning(
+                request,
+                f"{organizer.name} validé, mais l'email n'a pas pu être envoyé."
+            )
+    else:
+        messages.success(request, f"{organizer.name} validé (pas d'email).")
+
+    return redirect("core:admin_dashboard")
