@@ -290,22 +290,48 @@ def admin_dashboard_view(request):
 
     total_events = Event.objects.count()
     total_orders = Order.objects.filter(status=Order.Status.PAID).count()
-    
-    total_revenue = sum(tt.sold * tt.price for tt in TicketType.objects.all())
-    
-    total_commission = 0
-    for tt in TicketType.objects.select_related('event__organizer'):
-        commission_rate = tt.event.organizer.commission_rate
-        total_commission += (tt.sold * tt.price) * commission_rate
+
+    ticket_types = TicketType.objects.select_related('event__organizer').all()
+    total_revenue = float(sum(tt.sold * tt.price for tt in ticket_types))
+    total_commission = float(sum((tt.sold * tt.price) * tt.event.organizer.commission_rate for tt in ticket_types))
+
+    # Calcul des revenus des 6 derniers mois
+    now = timezone.now()
+    monthly_revenue = []
+    for i in range(5, -1, -1):
+        month_date = (now.replace(day=1) - timedelta(days=30*i))
+        start_of_month = month_date.replace(day=1, hour=0, minute=0, second=0)
+        if month_date.month == 12:
+            end_of_month = start_of_month.replace(year=start_of_month.year+1, month=1, day=1)
+        else:
+            end_of_month = start_of_month.replace(month=start_of_month.month+1, day=1)
+
+        revenue_month = Order.objects.filter(
+            status=Order.Status.PAID,
+            created_at__gte=start_of_month,
+            created_at__lt=end_of_month
+        )
+        total_month = float(sum(o.total for o in revenue_month))
+        monthly_revenue.append({
+            "month": month_date.strftime("%b"),
+            "amount": total_month
+        })
+
+    max_rev = max([m["amount"] for m in monthly_revenue]) or 1
+    for m in monthly_revenue:
+        m["percent"] = int((m["amount"] / max_rev) * 100) if max_rev > 0 else 0
+
+    derniers_events = Event.objects.order_by("-created_at")[:5]
 
     context = {
         "total_events": total_events,
         "total_orders": total_orders,
         "total_revenue": total_revenue,
         "total_commission": total_commission,
+        "monthly_revenue": monthly_revenue,
+        "derniers_events": derniers_events,
     }
     return render(request, "core/admin_dashboard.html", context)
-
 
 # ============================================================
 # ESPACE ORGANISATEUR
