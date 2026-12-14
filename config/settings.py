@@ -312,14 +312,15 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # 👇 CompressedStaticFilesStorage : pas de vérification .map (Jazzmin)
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
-# 👇 SHIM POUR django-cloudinary-storage 0.3.0 SUR DJANGO 6+
+# Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
 STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
 
-# 👇 IGNORE LES RÉFÉRENCES .map MANQUANTES (Jazzmin)
+# Ignore les références .map manquantes (Jazzmin)
 WHITENOISE_MANIFEST_STRICT = False
 
 
