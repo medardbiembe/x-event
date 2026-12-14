@@ -316,8 +316,11 @@ STORAGES = {
     },
 }
 
-# 👇 SHIM OBLIGATOIRE POUR django-cloudinary-storage 0.3.0 SUR DJANGO 6+
+# 👇 SHIM POUR django-cloudinary-storage 0.3.0 SUR DJANGO 6+
 STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+
+# 👇 IGNORE LES RÉFÉRENCES .map MANQUANTES (Jazzmin)
+WHITENOISE_MANIFEST_STRICT = False
 
 
 # ============================================================
