@@ -124,7 +124,7 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_flat_style": False,
 
     "theme": "flatly",
-    # "dark_mode_theme" supprimé (déprécié)
+    "dark_mode_theme": "darkly",
 
     "button_classes": {
         "primary": "btn-primary",
@@ -227,11 +227,14 @@ USE_TZ = True
 # ============================================================
 # STATIC & MEDIA
 # ============================================================
-STATIC_URL = '/static/'
+STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-MEDIA_URL = '/media/'
+if not os.path.exists(STATIC_ROOT):
+    os.makedirs(STATIC_ROOT)
+
+MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
@@ -290,14 +293,13 @@ SIMPLE_JWT = {
 # ============================================================
 # SÉCURITÉ PRODUCTION (RENDER)
 # ============================================================
-if not DEBUG:
-    CSRF_COOKIE_SECURE = True
-    SESSION_COOKIE_SECURE = True
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# CLOUDINARY + STORAGES
+# CLOUDINARY + STORAGES (Django 6)
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -310,10 +312,16 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 SANS manifeste — contourne les .map manquants de Jazzmin
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        # 👇 Django standard : pas de vérification stricte des fichiers Jazzmin
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+
+# Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
+STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+
+# Ignore les références .map manquantes (Jazzmin)
+WHITENOISE_MANIFEST_STRICT = False
 
 
 # ============================================================
