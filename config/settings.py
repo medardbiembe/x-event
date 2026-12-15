@@ -124,7 +124,7 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_flat_style": False,
 
     "theme": "flatly",
-    "dark_mode_theme": "darkly",
+    # "dark_mode_theme" supprimé (déprécié)
 
     "button_classes": {
         "primary": "btn-primary",
@@ -297,7 +297,7 @@ if not DEBUG:
 
 
 # ============================================================
-# CLOUDINARY + STORAGES (Django 6)
+# CLOUDINARY + STORAGES
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -310,13 +310,10 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 WhiteNoise sert les fichiers statiques en production (CSS Jazzmin inclus)
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # 👇 SANS manifeste — contourne les .map manquants de Jazzmin
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
-
-# Ignore les références .map manquantes (Jazzmin) — évite les crashs en prod
-WHITENOISE_MANIFEST_STRICT = False
 
 
 # ============================================================
