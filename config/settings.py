@@ -312,8 +312,8 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 Django standard : pas de vérification stricte des fichiers Jazzmin
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        # 👇 WhiteNoise CompressedStaticFilesStorage : pas de vérification .map
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
