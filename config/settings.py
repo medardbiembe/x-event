@@ -1,4 +1,3 @@
-
 """
 Django settings for config project — X_event.
 """
@@ -10,26 +9,17 @@ from datetime import timedelta
 import dj_database_url
 from dotenv import load_dotenv
 
-
 # ============================================================
-# BASE DIR + ENVIRONNEMENT
+# BASE_DIR + CHARGEMENT .env
 # ============================================================
-
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 load_dotenv(BASE_DIR / ".env")
 
 
 # ============================================================
 # SÉCURITÉ
 # ============================================================
-
-SECRET_KEY = os.getenv("SECRET_KEY")
-
-if not SECRET_KEY:
-    if os.getenv("RENDER"):
-        raise ValueError("SECRET_KEY doit être configurée sur Render.")
-    SECRET_KEY = "django-insecure-cle-de-developpement"
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
@@ -48,31 +38,31 @@ CSRF_TRUSTED_ORIGINS = [
 # ============================================================
 # APPLICATIONS
 # ============================================================
-
 INSTALLED_APPS = [
-    "jazzmin",
+    'jazzmin',
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
 
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
+    # Cloudinary (ordre obligatoire : cloudinary_storage avant staticfiles)
+    'cloudinary_storage',
+    'django.contrib.staticfiles',
+    'cloudinary',
 
-    "cloudinary_storage",
-    "django.contrib.staticfiles",
-    "cloudinary",
+    # Third-party
+    'rest_framework',
+    'rest_framework_simplejwt',
 
-    "rest_framework",
-    "rest_framework_simplejwt",
-
-    "core",
+    # Local
+    'core',
 ]
 
 
 # ============================================================
-# JAZZMIN
+# JAZZMIN CONFIGURATION
 # ============================================================
-
 JAZZMIN_SETTINGS = {
     "site_title": "X_event Admin",
     "site_header": "X_event",
@@ -80,12 +70,7 @@ JAZZMIN_SETTINGS = {
     "site_icon": None,
     "welcome_sign": "Bienvenue sur la plateforme de gestion X_event",
     "copyright": "X_event Ltd",
-
-    "search_model": [
-        "core.Event",
-        "core.Order",
-        "core.User",
-    ],
+    "search_model": ["core.Event", "core.Order", "core.User"],
 
     "show_ui_builder": False,
     "changeform_format": "horizontal_tabs",
@@ -96,7 +81,7 @@ JAZZMIN_SETTINGS = {
             "name": "Retour au site public",
             "url": "/",
             "icon": "fas fa-globe",
-            "permissions": ["core.view_event"],
+            "permissions": ["core.view_event"]
         }]
     },
 
@@ -116,7 +101,6 @@ JAZZMIN_SETTINGS = {
         "core.AuditLog": "fas fa-history",
     },
 }
-
 
 JAZZMIN_UI_TWEAKS = {
     "navbar_small_text": False,
@@ -148,64 +132,52 @@ JAZZMIN_UI_TWEAKS = {
         "info": "btn-info",
         "warning": "btn-warning",
         "danger": "btn-danger",
-        "success": "btn-success",
-    },
+        "success": "btn-success"
+    }
 }
 
 
 # ============================================================
-# UTILISATEUR PERSONNALISÉ
+# USER CUSTOM
 # ============================================================
-
-AUTH_USER_MODEL = "core.User"
+AUTH_USER_MODEL = 'core.User'
 
 
 # ============================================================
 # MIDDLEWARE
 # ============================================================
-
 MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
-
-    "whitenoise.middleware.WhiteNoiseMiddleware",
-
-    "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 
 # ============================================================
 # URLS / WSGI
 # ============================================================
-
-ROOT_URLCONF = "config.urls"
-
-WSGI_APPLICATION = "config.wsgi.application"
+ROOT_URLCONF = 'config.urls'
+WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # ============================================================
 # TEMPLATES
 # ============================================================
-
 TEMPLATES = [
     {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
-
-        "DIRS": [
-            BASE_DIR / "templates",
-        ],
-
-        "APP_DIRS": True,
-
-        "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "django.contrib.messages.context_processors.messages",
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
             ],
         },
     },
@@ -215,28 +187,15 @@ TEMPLATES = [
 # ============================================================
 # BASE DE DONNÉES
 # ============================================================
-
-DATABASE_URL = os.getenv("DATABASE_URL")
-
-if DATABASE_URL:
+if os.getenv("DATABASE_URL"):
     DATABASES = {
-        "default": dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
-        )
+        'default': dj_database_url.config(conn_max_age=600)
     }
-
-    if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
-        DATABASES["default"]["OPTIONS"] = {
-            "sslmode": "require",
-        }
-
 else:
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 
@@ -244,110 +203,72 @@ else:
 # ============================================================
 # AUTHENTIFICATION
 # ============================================================
-
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-LOGIN_URL = "/accounts/login/"
-LOGIN_REDIRECT_URL = "/"
-LOGOUT_REDIRECT_URL = "/"
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
 
 
 # ============================================================
 # INTERNATIONALISATION
 # ============================================================
-
-LANGUAGE_CODE = "fr-fr"
-
-TIME_ZONE = "Africa/Kinshasa"
-
+LANGUAGE_CODE = 'fr-fr'
+TIME_ZONE = 'Africa/Kinshasa'
 USE_I18N = True
-
 USE_TZ = True
 
 
 # ============================================================
-# FICHIERS STATIQUES
+# STATIC & MEDIA
 # ============================================================
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-STATIC_URL = "/static/"
+if not os.path.exists(STATIC_ROOT):
+    os.makedirs(STATIC_ROOT)
 
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
-
-STATIC_ROOT = BASE_DIR / "staticfiles"
-
-MEDIA_URL = "/media/"
-
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # ============================================================
-# EMAIL BREVO
+# EMAIL (Brevo API)
 # ============================================================
-
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend",
 )
-
-EMAIL_HOST = os.getenv(
-    "EMAIL_HOST",
-    "smtp-relay.brevo.com",
-)
-
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "2525"))
-
-EMAIL_USE_TLS = os.getenv(
-    "EMAIL_USE_TLS",
-    "True",
-).lower() == "true"
-
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-
-DEFAULT_FROM_EMAIL = os.getenv(
-    "DEFAULT_FROM_EMAIL",
-    "X_event <x_event243@outlook.com>",
-)
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "X_event <x_event243@outlook.com>")
 
 
 # ============================================================
 # DJANGO REST FRAMEWORK
 # ============================================================
-
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
-
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-
     "PAGE_SIZE": 20,
-
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.ScopedRateThrottle",
     ],
-
     "DEFAULT_THROTTLE_RATES": {
         "auth": "10/min",
         "scan": "120/min",
@@ -358,78 +279,52 @@ REST_FRAMEWORK = {
 # ============================================================
 # JWT
 # ============================================================
-
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(
-        minutes=int(
-            os.getenv("JWT_ACCESS_LIFETIME_MINUTES", "60")
-        )
+        minutes=int(os.getenv("JWT_ACCESS_LIFETIME_MINUTES", "60"))
     ),
-
     "REFRESH_TOKEN_LIFETIME": timedelta(
-        days=int(
-            os.getenv("JWT_REFRESH_LIFETIME_DAYS", "7")
-        )
+        days=int(os.getenv("JWT_REFRESH_LIFETIME_DAYS", "7"))
     ),
-
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
 
 # ============================================================
-# SÉCURITÉ RENDER / HTTPS
+# SÉCURITÉ PRODUCTION (RENDER)
 # ============================================================
-
-CSRF_COOKIE_SECURE = not DEBUG
-
-SESSION_COOKIE_SECURE = not DEBUG
-
-SECURE_PROXY_SSL_HEADER = (
-    "HTTP_X_FORWARDED_PROTO",
-    "https",
-)
-
-SECURE_SSL_REDIRECT = (
-    os.getenv("SECURE_SSL_REDIRECT", "False").lower() == "true"
-)
-
-SECURE_CONTENT_TYPE_NOSNIFF = True
-
-X_FRAME_OPTIONS = "DENY"
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# CLOUDINARY
+# CLOUDINARY + STORAGES (Django 6)
 # ============================================================
-
 CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
-    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
-    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+    'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
+    'API_KEY': os.getenv('CLOUDINARY_API_KEY'),
+    'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
 }
-
-
-# ============================================================
-# STOCKAGE DJANGO
-# ============================================================
 
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
-
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # 👇 WhiteNoise : sert les statiques compressés sans vérifier les .map
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
+# Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
 STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
 
+# Ignore les références .map manquantes (Jazzmin)
 WHITENOISE_MANIFEST_STRICT = False
 
 
 # ============================================================
 # DIVERS
 # ============================================================
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

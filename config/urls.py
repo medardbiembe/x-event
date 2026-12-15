@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -6,39 +5,21 @@ from django.conf.urls.static import static
 from django.views.generic import RedirectView
 
 urlpatterns = [
-    # Administration Jazzmin avec URL personnalisée
+    # 👇 URL secrète de l'admin (au lieu de "admin/")
     path("x-event-panel-8f3a/", admin.site.urls),
 
-    # API REST
+    # API DRF
     path("api/", include("core.urls")),
 
-    # Site public X_event
+    # Web (templates)
     path("", include("core.urls_web")),
 
-    # Icônes iOS
-    path(
-        "apple-touch-icon.png",
-        RedirectView.as_view(
-            url="/static/apple-touch-icon.png",
-            permanent=True
-        )
-    ),
-    path(
-        "apple-touch-icon-precomposed.png",
-        RedirectView.as_view(
-            url="/static/apple-touch-icon.png",
-            permanent=True
-        )
-    ),
+    # Redirections pour l'icône iOS
+    path("apple-touch-icon.png", RedirectView.as_view(url="/static/apple-touch-icon.png")),
+    path("apple-touch-icon-precomposed.png", RedirectView.as_view(url="/static/apple-touch-icon.png")),
 ]
 
-# Fichiers statiques et médias en développement
+# Fichiers média et statiques en développement
 if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
-    urlpatterns += static(
-        settings.STATIC_URL,
-        document_root=settings.STATIC_ROOT
-    )
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
