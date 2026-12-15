@@ -227,14 +227,11 @@ USE_TZ = True
 # ============================================================
 # STATIC & MEDIA
 # ============================================================
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-if not os.path.exists(STATIC_ROOT):
-    os.makedirs(STATIC_ROOT)
-
-MEDIA_URL = 'media/'
+MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
@@ -293,9 +290,10 @@ SIMPLE_JWT = {
 # ============================================================
 # SÉCURITÉ PRODUCTION (RENDER)
 # ============================================================
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SECURE = True
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+if not DEBUG:
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
@@ -312,15 +310,12 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 Django standard : pas de vérification stricte des fichiers Jazzmin
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        # 👇 WhiteNoise sert les fichiers statiques en production (CSS Jazzmin inclus)
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 
-# Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
-STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
-
-# Ignore les références .map manquantes (Jazzmin)
+# Ignore les références .map manquantes (Jazzmin) — évite les crashs en prod
 WHITENOISE_MANIFEST_STRICT = False
 
 
