@@ -1,3 +1,4 @@
+
 """
 Django settings for config project — X_event.
 """
@@ -19,7 +20,10 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 # SÉCURITÉ
 # ============================================================
-SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-cle-de-secours-pour-render"
+)
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
@@ -46,16 +50,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
 
-    # Cloudinary (ordre obligatoire : cloudinary_storage avant staticfiles)
     'cloudinary_storage',
     'django.contrib.staticfiles',
     'cloudinary',
 
-    # Third-party
     'rest_framework',
     'rest_framework_simplejwt',
 
-    # Local
     'core',
 ]
 
@@ -227,14 +228,19 @@ USE_TZ = True
 # ============================================================
 # STATIC & MEDIA
 # ============================================================
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# URL des fichiers statiques
+STATIC_URL = '/static/'
+
+# Dossier contenant tes fichiers statiques personnalisés
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# Destination de collectstatic
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-if not os.path.exists(STATIC_ROOT):
-    os.makedirs(STATIC_ROOT)
-
-MEDIA_URL = 'media/'
+MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
@@ -250,7 +256,10 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "2525"))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "X_event <x_event243@outlook.com>")
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "X_event <x_event243@outlook.com>"
+)
 
 
 # ============================================================
@@ -299,7 +308,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ============================================================
-# CLOUDINARY + STORAGES (Django 6)
+# CLOUDINARY + STORAGES
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -312,15 +321,11 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 Django standard : pas de vérification stricte des fichiers Jazzmin
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
-# Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
-STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
-
-# Ignore les références .map manquantes (Jazzmin)
+# WhiteNoise : ne pas exiger un manifeste strict
 WHITENOISE_MANIFEST_STRICT = False
 
 
