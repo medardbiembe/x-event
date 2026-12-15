@@ -227,7 +227,7 @@ USE_TZ = True
 # ============================================================
 # STATIC & MEDIA
 # ============================================================
-STATIC_URL = '/static/'
+STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
@@ -312,8 +312,8 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 WhiteNoise : sert les statiques compressés sans vérifier les .map
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        # 👇 Django standard : pas de vérification stricte des fichiers Jazzmin
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
 
