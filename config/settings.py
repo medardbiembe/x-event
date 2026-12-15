@@ -312,7 +312,7 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 WhiteNoise CompressedStaticFilesStorage : pas de vérification .map
+        # 👇 WhiteNoise : sert les statiques compressés sans vérifier les .map
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
