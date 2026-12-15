@@ -1,9 +1,6 @@
 
 """
 Django settings for config project — X_event.
-Production: Render
-Static files: WhiteNoise
-Media files: Cloudinary
 """
 
 import os
@@ -15,7 +12,7 @@ from dotenv import load_dotenv
 
 
 # ============================================================
-# BASE DIR + ENVIRONMENT
+# BASE DIR + ENVIRONNEMENT
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,16 +21,15 @@ load_dotenv(BASE_DIR / ".env")
 
 
 # ============================================================
-# SECURITY
+# SÉCURITÉ
 # ============================================================
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 if not SECRET_KEY:
-    if os.getenv("DEBUG", "False").lower() == "true":
-        SECRET_KEY = "django-insecure-development-only-key"
-    else:
-        raise ValueError("SECRET_KEY must be configured in production.")
+    if os.getenv("RENDER"):
+        raise ValueError("SECRET_KEY doit être configurée sur Render.")
+    SECRET_KEY = "django-insecure-cle-de-developpement"
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
@@ -62,23 +58,19 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
 
-    "django.contrib.staticfiles",
-
-    # Cloudinary
     "cloudinary_storage",
+    "django.contrib.staticfiles",
     "cloudinary",
 
-    # Third-party
     "rest_framework",
     "rest_framework_simplejwt",
 
-    # Local applications
     "core",
 ]
 
 
 # ============================================================
-# JAZZMIN CONFIGURATION
+# JAZZMIN
 # ============================================================
 
 JAZZMIN_SETTINGS = {
@@ -86,7 +78,6 @@ JAZZMIN_SETTINGS = {
     "site_header": "X_event",
     "site_brand": "X_event",
     "site_icon": None,
-
     "welcome_sign": "Bienvenue sur la plateforme de gestion X_event",
     "copyright": "X_event Ltd",
 
@@ -100,24 +91,19 @@ JAZZMIN_SETTINGS = {
     "changeform_format": "horizontal_tabs",
     "show_theme_chooser": True,
 
-    "default_theme_mode": "auto",
-
     "custom_links": {
-        "core": [
-            {
-                "name": "Retour au site public",
-                "url": "/",
-                "icon": "fas fa-globe",
-                "permissions": ["core.view_event"],
-            }
-        ],
+        "core": [{
+            "name": "Retour au site public",
+            "url": "/",
+            "icon": "fas fa-globe",
+            "permissions": ["core.view_event"],
+        }]
     },
 
     "icons": {
         "auth": "fas fa-users-cog",
         "auth.user": "fas fa-user",
         "auth.Group": "fas fa-users",
-
         "core.User": "fas fa-user-tie",
         "core.Event": "fas fa-calendar-alt",
         "core.TicketType": "fas fa-ticket-alt",
@@ -137,20 +123,15 @@ JAZZMIN_UI_TWEAKS = {
     "footer_small_text": False,
     "body_small_text": False,
     "brand_small_text": False,
-
     "brand_colour": "navbar-success",
     "accent": "accent-lime",
-
     "navbar": "navbar-dark",
     "no_navbar_border": False,
     "navbar_fixed": True,
-
     "layout_boxed": False,
     "footer_fixed": False,
-
     "sidebar_fixed": True,
     "sidebar": "sidebar-dark-success",
-
     "sidebar_nav_small_text": False,
     "sidebar_disable_expand": False,
     "sidebar_nav_child_indent": False,
@@ -159,6 +140,7 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_flat_style": False,
 
     "theme": "flatly",
+    "dark_mode_theme": "darkly",
 
     "button_classes": {
         "primary": "btn-primary",
@@ -172,7 +154,7 @@ JAZZMIN_UI_TWEAKS = {
 
 
 # ============================================================
-# CUSTOM USER MODEL
+# UTILISATEUR PERSONNALISÉ
 # ============================================================
 
 AUTH_USER_MODEL = "core.User"
@@ -185,7 +167,6 @@ AUTH_USER_MODEL = "core.User"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
 
-    # Static files
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -232,7 +213,7 @@ TEMPLATES = [
 
 
 # ============================================================
-# DATABASE
+# BASE DE DONNÉES
 # ============================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -245,6 +226,12 @@ if DATABASE_URL:
             conn_health_checks=True,
         )
     }
+
+    if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+        DATABASES["default"]["OPTIONS"] = {
+            "sslmode": "require",
+        }
+
 else:
     DATABASES = {
         "default": {
@@ -255,7 +242,7 @@ else:
 
 
 # ============================================================
-# PASSWORD VALIDATION
+# AUTHENTIFICATION
 # ============================================================
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -273,18 +260,13 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
-# ============================================================
-# AUTHENTICATION
-# ============================================================
-
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 
 
 # ============================================================
-# INTERNATIONALIZATION
+# INTERNATIONALISATION
 # ============================================================
 
 LANGUAGE_CODE = "fr-fr"
@@ -292,11 +274,12 @@ LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = "Africa/Kinshasa"
 
 USE_I18N = True
+
 USE_TZ = True
 
 
 # ============================================================
-# STATIC FILES - WHITENOISE
+# FICHIERS STATIQUES
 # ============================================================
 
 STATIC_URL = "/static/"
@@ -307,47 +290,13 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# WhiteNoise storage
-STATICFILES_FINDERS = [
-    "django.contrib.staticfiles.finders.FileSystemFinder",
-    "django.contrib.staticfiles.finders.AppDirectoriesFinder",
-]
-
-
-# ============================================================
-# MEDIA FILES - CLOUDINARY
-# ============================================================
-
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
 
-CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
-    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
-    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
-}
-
 
 # ============================================================
-# STORAGE CONFIGURATION
-# ============================================================
-
-STORAGES = {
-    "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-    },
-
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
-
-WHITENOISE_MANIFEST_STRICT = False
-
-
-# ============================================================
-# EMAIL - BREVO
+# EMAIL BREVO
 # ============================================================
 
 EMAIL_BACKEND = os.getenv(
@@ -355,7 +304,10 @@ EMAIL_BACKEND = os.getenv(
     "django.core.mail.backends.console.EmailBackend",
 )
 
-EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
+EMAIL_HOST = os.getenv(
+    "EMAIL_HOST",
+    "smtp-relay.brevo.com",
+)
 
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "2525"))
 
@@ -425,7 +377,7 @@ SIMPLE_JWT = {
 
 
 # ============================================================
-# PRODUCTION SECURITY - RENDER
+# SÉCURITÉ RENDER / HTTPS
 # ============================================================
 
 CSRF_COOKIE_SECURE = not DEBUG
@@ -437,12 +389,47 @@ SECURE_PROXY_SSL_HEADER = (
     "https",
 )
 
-if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+SECURE_SSL_REDIRECT = (
+    os.getenv("SECURE_SSL_REDIRECT", "False").lower() == "true"
+)
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+X_FRAME_OPTIONS = "DENY"
 
 
 # ============================================================
-# DEFAULT PRIMARY KEY
+# CLOUDINARY
+# ============================================================
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+}
+
+
+# ============================================================
+# STOCKAGE DJANGO
+# ============================================================
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+
+WHITENOISE_MANIFEST_STRICT = False
+
+
+# ============================================================
+# DIVERS
 # ============================================================
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
