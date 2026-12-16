@@ -312,15 +312,15 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 StaticFilesStorage : pas de compression -> pas de crash sur Jazzmin
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        # 👇 WhiteNoise : sert les statiques compressés (admin Jazzmin inclus)
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
 # Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
 STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
 
-# Ignore les références .map manquantes (Jazzmin)
+# Ignore les références .map / .css manquantes de Jazzmin
 WHITENOISE_MANIFEST_STRICT = False
 
 
