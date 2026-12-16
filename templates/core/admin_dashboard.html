@@ -63,7 +63,6 @@
                 </button>
             </div>
 
-            <!-- 👇 LIEN SECRET VERS L'ADMIN DJANGO 👇 -->
             <a href="/x-event-panel-8f3a/"
                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-light transition">
                 Admin Django
@@ -173,8 +172,41 @@
         </div>
     </div>
 
+    <!-- Événements en attente -->
+    <div class="anim-up d4 bg-white rounded-xl border border-gray-200 p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-brand">Événements en attente</h2>
+            <span class="text-xs font-semibold text-gray-500">{{ pending_events|length }} en attente</span>
+        </div>
+
+        <div class="divide-y divide-gray-100">
+            {% for event in pending_events %}
+            <div class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-gray-900 truncate">{{ event.title }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                        {{ event.organizer.name }} · {{ event.starts_at|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <a href="{% url 'core:admin_approve_event' event.pk %}"
+                       class="text-xs bg-lime text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-lime-hover transition">
+                        Approuver
+                    </a>
+                    <a href="{% url 'core:admin_reject_event' event.pk %}"
+                       class="text-xs bg-white border border-gray-200 text-red-600 font-semibold px-3 py-1.5 rounded-lg hover:bg-red-50 transition">
+                        Rejeter
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500 py-4">Aucun événement en attente.</p>
+            {% endfor %}
+        </div>
+    </div>
+
     <!-- Top événements + Dernières commandes -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
         <!-- Top 5 événements -->
         <div class="anim-up d4 bg-white rounded-xl border border-gray-200 p-6">
@@ -230,6 +262,67 @@
                 <p class="text-sm text-gray-500 py-4">Aucune commande payée.</p>
                 {% endfor %}
             </div>
+        </div>
+    </div>
+
+    <!-- Utilisateurs récents -->
+    <div class="anim-up d4 bg-white rounded-xl border border-gray-200 p-6 mb-6">
+        <h2 class="text-base font-bold text-brand mb-4">Utilisateurs récents</h2>
+
+        <div class="divide-y divide-gray-100">
+            {% for u in recent_users %}
+            <div class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-gray-900 truncate">{{ u.username }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                        {{ u.email }} · {{ u.get_role_display }} · {{ u.date_joined|date:"d/m/Y" }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[11px] font-semibold px-2 py-1 rounded-md
+                        {% if u.is_active %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %}">
+                        {% if u.is_active %}Actif{% else %}Suspendu{% endif %}
+                    </span>
+                    {% if u.pk != request.user.pk %}
+                    <a href="{% url 'core:admin_toggle_user' u.pk %}"
+                       class="text-xs bg-white border border-gray-200 text-brand font-semibold px-3 py-1.5 rounded-lg hover:bg-gray-50 transition">
+                        {% if u.is_active %}Suspendre{% else %}Réactiver{% endif %}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500 py-4">Aucun utilisateur.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Derniers billets -->
+    <div class="anim-up d4 bg-white rounded-xl border border-gray-200 p-6">
+        <h2 class="text-base font-bold text-brand mb-4">Derniers billets émis</h2>
+
+        <div class="divide-y divide-gray-100">
+            {% for ticket in recent_tickets %}
+            <div class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-gray-900 truncate">{{ ticket.holder_name }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5 truncate">
+                        {{ ticket.ticket_type.event.title }} · {{ ticket.ticket_type.name }}
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="text-[11px] font-mono text-gray-500">{{ ticket.code|slice:":8" }}…</p>
+                    <span class="text-[11px] font-semibold px-2 py-1 rounded-md
+                        {% if ticket.status == 'valid' %}bg-green-50 text-green-700
+                        {% elif ticket.status == 'used' %}bg-gray-100 text-gray-600
+                        {% else %}bg-red-50 text-red-700{% endif %}">
+                        {{ ticket.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500 py-4">Aucun billet émis.</p>
+            {% endfor %}
         </div>
     </div>
 </div>
