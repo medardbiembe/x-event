@@ -225,7 +225,7 @@ USE_TZ = True
 
 
 # ============================================================
-# STATIC & MEDIA  (slash au début obligatoire)
+# STATIC & MEDIA
 # ============================================================
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
@@ -312,8 +312,8 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 WhiteNoise : sert les fichiers statiques compressés (Jazzmin inclus)
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        # 👇 StaticFilesStorage : pas de compression -> pas de crash sur Jazzmin
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
 
