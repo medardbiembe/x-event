@@ -9,18 +9,13 @@ from datetime import timedelta
 import dj_database_url
 from dotenv import load_dotenv
 
-# ============================================================
-# BASE_DIR + CHARGEMENT .env
-# ============================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
-
 
 # ============================================================
 # SÉCURITÉ
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
-
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
@@ -34,9 +29,8 @@ CSRF_TRUSTED_ORIGINS = [
     "https://x-event-i2ck.onrender.com",
 ]
 
-
 # ============================================================
-# APPLICATIONS (sans Jazzmin)
+# APPLICATIONS
 # ============================================================
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -45,25 +39,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
 
-    # Cloudinary (ordre obligatoire : cloudinary_storage avant staticfiles)
-    'cloudinary_storage',
+    # ⚠️ staticfiles AVANT cloudinary_storage
     'django.contrib.staticfiles',
+    'cloudinary_storage',
     'cloudinary',
 
-    # Third-party
     'rest_framework',
     'rest_framework_simplejwt',
-
-    # Local
     'core',
 ]
 
-
-# ============================================================
-# USER CUSTOM
-# ============================================================
 AUTH_USER_MODEL = 'core.User'
-
 
 # ============================================================
 # MIDDLEWARE
@@ -79,13 +65,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-
-# ============================================================
-# URLS / WSGI
-# ============================================================
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
-
 
 # ============================================================
 # TEMPLATES
@@ -105,7 +86,6 @@ TEMPLATES = [
     },
 ]
 
-
 # ============================================================
 # BASE DE DONNÉES
 # ============================================================
@@ -121,7 +101,6 @@ else:
         }
     }
 
-
 # ============================================================
 # AUTHENTIFICATION
 # ============================================================
@@ -136,7 +115,6 @@ LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
-
 # ============================================================
 # INTERNATIONALISATION
 # ============================================================
@@ -145,7 +123,6 @@ TIME_ZONE = 'Africa/Kinshasa'
 USE_I18N = True
 USE_TZ = True
 
-
 # ============================================================
 # STATIC & MEDIA
 # ============================================================
@@ -153,15 +130,11 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-if not os.path.exists(STATIC_ROOT):
-    os.makedirs(STATIC_ROOT)
-
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-
 # ============================================================
-# EMAIL (Brevo API)
+# EMAIL
 # ============================================================
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
@@ -174,9 +147,8 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "X_event <x_event243@outlook.com>")
 
-
 # ============================================================
-# DJANGO REST FRAMEWORK
+# DRF
 # ============================================================
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -197,7 +169,6 @@ REST_FRAMEWORK = {
     },
 }
 
-
 # ============================================================
 # JWT
 # ============================================================
@@ -211,17 +182,16 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
+# ============================================================
+# SÉCURITÉ PRODUCTION
+# ============================================================
+if not DEBUG:
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # ============================================================
-# SÉCURITÉ PRODUCTION (RENDER)
-# ============================================================
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SECURE = True
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-
-
-# ============================================================
-# CLOUDINARY + STORAGES (Django 6)
+# CLOUDINARY + STORAGES
 # ============================================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
@@ -234,17 +204,9 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 WhiteNoise : sert les statiques compressés
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
-
-# Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
-STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
-
-# Ignore les références .map manquantes
-WHITENOISE_MANIFEST_STRICT = False
-
 
 # ============================================================
 # DIVERS
