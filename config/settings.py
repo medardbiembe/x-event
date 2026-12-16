@@ -36,10 +36,9 @@ CSRF_TRUSTED_ORIGINS = [
 
 
 # ============================================================
-# APPLICATIONS
+# APPLICATIONS (sans Jazzmin)
 # ============================================================
 INSTALLED_APPS = [
-    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -58,83 +57,6 @@ INSTALLED_APPS = [
     # Local
     'core',
 ]
-
-
-# ============================================================
-# JAZZMIN CONFIGURATION
-# ============================================================
-JAZZMIN_SETTINGS = {
-    "site_title": "X_event Admin",
-    "site_header": "X_event",
-    "site_brand": "X_event",
-    "site_icon": None,
-    "welcome_sign": "Bienvenue sur la plateforme de gestion X_event",
-    "copyright": "X_event Ltd",
-    "search_model": ["core.Event", "core.Order", "core.User"],
-
-    "show_ui_builder": False,
-    "changeform_format": "horizontal_tabs",
-    "show_theme_chooser": True,
-
-    "custom_links": {
-        "core": [{
-            "name": "Retour au site public",
-            "url": "/",
-            "icon": "fas fa-globe",
-            "permissions": ["core.view_event"]
-        }]
-    },
-
-    "icons": {
-        "auth": "fas fa-users-cog",
-        "auth.user": "fas fa-user",
-        "auth.Group": "fas fa-users",
-        "core.User": "fas fa-user-tie",
-        "core.Event": "fas fa-calendar-alt",
-        "core.TicketType": "fas fa-ticket-alt",
-        "core.Order": "fas fa-shopping-cart",
-        "core.Ticket": "fas fa-qrcode",
-        "core.Payment": "fas fa-credit-card",
-        "core.Organizer": "fas fa-building",
-        "core.ControllerAccess": "fas fa-user-shield",
-        "core.ControllerInvitation": "fas fa-envelope-open-text",
-        "core.AuditLog": "fas fa-history",
-    },
-}
-
-JAZZMIN_UI_TWEAKS = {
-    "navbar_small_text": False,
-    "footer_small_text": False,
-    "body_small_text": False,
-    "brand_small_text": False,
-    "brand_colour": "navbar-success",
-    "accent": "accent-lime",
-    "navbar": "navbar-dark",
-    "no_navbar_border": False,
-    "navbar_fixed": True,
-    "layout_boxed": False,
-    "footer_fixed": False,
-    "sidebar_fixed": True,
-    "sidebar": "sidebar-dark-success",
-    "sidebar_nav_small_text": False,
-    "sidebar_disable_expand": False,
-    "sidebar_nav_child_indent": False,
-    "sidebar_nav_compact_style": False,
-    "sidebar_nav_legacy_style": False,
-    "sidebar_nav_flat_style": False,
-
-    "theme": "flatly",
-    "dark_mode_theme": "darkly",
-
-    "button_classes": {
-        "primary": "btn-primary",
-        "secondary": "btn-secondary",
-        "info": "btn-info",
-        "warning": "btn-warning",
-        "danger": "btn-danger",
-        "success": "btn-success"
-    }
-}
 
 
 # ============================================================
@@ -312,13 +234,16 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # 👇 StaticFilesStorage : pas de compression -> pas de crash Jazzmin
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        # 👇 WhiteNoise : sert les statiques compressés
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
 # Shim pour django-cloudinary-storage 0.3.0 sur Django 6+
 STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+
+# Ignore les références .map manquantes
+WHITENOISE_MANIFEST_STRICT = False
 
 
 # ============================================================
