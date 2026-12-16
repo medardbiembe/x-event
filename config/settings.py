@@ -9,13 +9,18 @@ from datetime import timedelta
 import dj_database_url
 from dotenv import load_dotenv
 
+# ============================================================
+# BASE_DIR + CHARGEMENT .env
+# ============================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+
 
 # ============================================================
 # SÉCURITÉ
 # ============================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-cle-de-secours-pour-render")
+
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
@@ -28,6 +33,7 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     "https://x-event-i2ck.onrender.com",
 ]
+
 
 # ============================================================
 # APPLICATIONS
@@ -44,12 +50,23 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     'cloudinary',
 
+    # Basic Auth protection
+    'baipw',
+
+    # Third-party
     'rest_framework',
     'rest_framework_simplejwt',
+
+    # Local
     'core',
 ]
 
+
+# ============================================================
+# USER CUSTOM
+# ============================================================
 AUTH_USER_MODEL = 'core.User'
+
 
 # ============================================================
 # MIDDLEWARE
@@ -57,6 +74,10 @@ AUTH_USER_MODEL = 'core.User'
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+
+    # Basic Auth — doit être placé tôt pour intercepter avant tout
+    'baipw.middleware.BasicAuthIPWhitelistMiddleware',
+
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -65,8 +86,24 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+
+# ============================================================
+# BASIC AUTH (protection supplémentaire devant l'admin)
+# ============================================================
+BASIC_AUTH_LOGIN = os.getenv('ADMIN_BASIC_AUTH_LOGIN')
+BASIC_AUTH_PASSWORD = os.getenv('ADMIN_BASIC_AUTH_PASSWORD')
+
+BASIC_AUTH_WHITELISTED_IP_NETWORKS = [
+    '127.0.0.1',
+    # Ajoute ton IP publique ici si tu veux bypass le Basic Auth
+]
+
+# ============================================================
+# URLS / WSGI
+# ============================================================
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
+
 
 # ============================================================
 # TEMPLATES
@@ -86,6 +123,7 @@ TEMPLATES = [
     },
 ]
 
+
 # ============================================================
 # BASE DE DONNÉES
 # ============================================================
@@ -101,6 +139,7 @@ else:
         }
     }
 
+
 # ============================================================
 # AUTHENTIFICATION
 # ============================================================
@@ -115,6 +154,7 @@ LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
+
 # ============================================================
 # INTERNATIONALISATION
 # ============================================================
@@ -122,6 +162,7 @@ LANGUAGE_CODE = 'fr-fr'
 TIME_ZONE = 'Africa/Kinshasa'
 USE_I18N = True
 USE_TZ = True
+
 
 # ============================================================
 # STATIC & MEDIA
@@ -132,6 +173,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # ============================================================
 # EMAIL
@@ -146,6 +188,7 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "X_event <x_event243@outlook.com>")
+
 
 # ============================================================
 # DRF
@@ -169,6 +212,7 @@ REST_FRAMEWORK = {
     },
 }
 
+
 # ============================================================
 # JWT
 # ============================================================
@@ -182,6 +226,7 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
+
 # ============================================================
 # SÉCURITÉ PRODUCTION
 # ============================================================
@@ -189,6 +234,7 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 
 # ============================================================
 # CLOUDINARY + STORAGES
@@ -207,6 +253,7 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
+
 
 # ============================================================
 # DIVERS
